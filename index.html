@@ -57,8 +57,9 @@
   details[open] summary::after { content:"−"; }
   summary span:first-child { flex:1; }
   .count { font-variant-numeric:tabular-nums; min-width:1.55em; text-align:center; border-radius:4px; background:var(--green); }
-  #count-maybe { background:var(--purple); }
-  #count-no { background:var(--orange); }
+  .count.maybe { background:var(--purple); }
+  .count.no { background:var(--orange); }
+  .challenge-results { margin-top:17px; padding-top:16px; border-top:1px solid var(--line); }
   .pile { padding:0 12px 12px; overflow-wrap:anywhere; }
   .pile ul { margin:0; padding-left:19px; }
   .pile li + li { margin-top:7px; }
@@ -124,11 +125,19 @@
           <button class="button secondary" id="undo" type="button" hidden>Atcelt pēdējo izvēli</button>
         </div>
       </section>
-      <aside class="panel results" aria-labelledby="results-title">
-        <h2 id="results-title">Sašķirotās kārtis</h2>
-        <details><summary><span>Vēlos izmēģināt</span><span class="count" id="count-yes">0</span></summary><div class="pile" id="pile-yes"></div></details>
-        <details><summary><span>Varbūt</span><span class="count" id="count-maybe">0</span></summary><div class="pile" id="pile-maybe"></div></details>
-        <details><summary><span>Nevēlos izmēģināt</span><span class="count" id="count-no">0</span></summary><div class="pile" id="pile-no"></div></details>
+      <aside class="panel results" aria-label="Spēles rezultāti">
+        <section aria-labelledby="results-title">
+          <h2 id="results-title">Sašķirotās kārtis</h2>
+          <details><summary><span>Vēlos izmēģināt</span><span class="count" id="count-yes">0</span></summary><div class="pile" id="pile-yes"></div></details>
+          <details><summary><span>Varbūt</span><span class="count maybe" id="count-maybe">0</span></summary><div class="pile" id="pile-maybe"></div></details>
+          <details><summary><span>Nevēlos izmēģināt</span><span class="count no" id="count-no">0</span></summary><div class="pile" id="pile-no"></div></details>
+        </section>
+        <section class="challenge-results" aria-labelledby="challenge-results-title">
+          <h2 id="challenge-results-title">Izaicinājums</h2>
+          <details><summary><span>Pieņemts</span><span class="count" id="count-challenge-yes">0</span></summary><div class="pile" id="pile-challenge-yes"></div></details>
+          <details><summary><span>Varbūt</span><span class="count maybe" id="count-challenge-maybe">0</span></summary><div class="pile" id="pile-challenge-maybe"></div></details>
+          <details><summary><span>Nepieņemts</span><span class="count no" id="count-challenge-no">0</span></summary><div class="pile" id="pile-challenge-no"></div></details>
+        </section>
         <div class="actions"><button class="button" id="download-pdf" type="button" disabled>Lejupielādēt PDF</button></div>
         <p id="download-status" class="helper" role="status" hidden></p>
       </aside>
@@ -145,13 +154,13 @@
       <li>Vienā kavā ir sajauktas 90 aktivitāšu kārtis un 10 izaicinājumu kārtis.</li>
       <li>Izvelc pirmo kārti un izlasi to. Pēc katras atbildes atvērsies nākamā kārts.</li>
       <li>Pie katras aktivitātes izvēlies “Vēlos izmēģināt”, “Varbūt” vai “Nevēlos izmēģināt”.</li>
-      <li>Pie izaicinājuma vari izvēlēties “Pieņemt izaicinājumu”, “Varbūt” vai “Nepieņemt”. Pieņemtais izaicinājums parādīsies grupā “Vēlos izmēģināt”. Tam vari pievienot termiņu.</li>
+      <li>Pie izaicinājuma vari izvēlēties “Pieņemt izaicinājumu”, “Varbūt” vai “Nepieņemt”. Atbildes atrodamas sadaļā “Izaicinājums”. Pieņemtam izaicinājumam vari pievienot termiņu.</li>
       <li>Pārskati grupu “Vēlos izmēģināt” un izvēlies, ar ko sāksi. PDF vari lejupielādēt arī spēles laikā. Tajā izaicinājumiem ir sava sadaļa.</li>
     </ol>
   </div>
 </dialog>
 <img id="pdf-logo" src="mentor-latvia.png" alt="" hidden>
-<script src="results-pdf.js" defer></script>
+<script src="results-pdf.js?v=2" defer></script>
 <script id="card-data" type="application/json">
 [
   {
@@ -718,10 +727,30 @@
     el("card-description").hidden = !description;
   }
 
-  function resultText({id}) {
+  function deadlineText(id) {
     const planned = state.plan[id];
-    const date = planned?.selected ? displayDate(planned.date) : "";
-    return byId.get(id).text + (date ? " · līdz " + date : "");
+    return planned?.selected ? displayDate(planned.date) : "";
+  }
+
+  function resultText({id}) {
+    const deadline = deadlineText(id);
+    return byId.get(id).text + (deadline ? " · līdz " + deadline : "");
+  }
+
+  function sortedAnswers(group, isChallenge) {
+    return state.answers.filter(answer => answer.group === group && byId.get(answer.id).challenge === isChallenge);
+  }
+
+  function renderGroup(group, answers) {
+    el("count-" + group).textContent = answers.length;
+    const list = document.createElement(answers.length ? "ul" : "p");
+    if (!answers.length) list.textContent = "Šeit vēl nav kāršu.";
+    for (const answer of answers) {
+      const item = document.createElement("li");
+      item.textContent = resultText(answer);
+      list.append(item);
+    }
+    el("pile-" + group).replaceChildren(list);
   }
 
   function render() {
@@ -750,16 +779,8 @@
     }
     el("download-pdf").disabled = completed === 0;
     for (const {id: group} of categories) {
-      const answers = state.answers.filter(answer => answer.group === group);
-      el("count-" + group).textContent = answers.length;
-      const list = document.createElement(answers.length ? "ul" : "p");
-      if (!answers.length) list.textContent = "Šeit vēl nav kāršu.";
-      for (const answer of answers) {
-        const item = document.createElement("li");
-        item.textContent = (byId.get(answer.id).challenge ? "Izaicinājums · " : "") + resultText(answer);
-        list.append(item);
-      }
-      el("pile-" + group).replaceChildren(list);
+      renderGroup(group, sortedAnswers(group, false));
+      renderGroup("challenge-" + group, sortedAnswers(group, true));
     }
   }
 
@@ -806,14 +827,15 @@
     status.hidden = true;
     const sections = categories.map(category => ({
       ...category,
-      items: state.answers.filter(answer => answer.group === category.id && !byId.get(answer.id).challenge).map(resultText)
+      items: sortedAnswers(category.id, false).map(resultText)
     }));
     sections.push({
       label: "Izaicinājumi",
       color: "#ffff5c",
-      items: categories.flatMap(({id}) => state.answers
-        .filter(answer => answer.group === id && byId.get(answer.id).challenge)
-        .map(answer => challengeStatus[id] + " · " + resultText(answer)))
+      items: categories.flatMap(({id: group}) => sortedAnswers(group, true).map(({id}) => {
+        const text = challengeStatus[group] + " · " + byId.get(id).text;
+        return group === "yes" ? {text, endDate: deadlineText(id)} : text;
+      }))
     });
     try {
       const logo = el("pdf-logo");

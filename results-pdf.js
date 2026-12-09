@@ -4,6 +4,7 @@ window.createResultsPdf = function (sections, logo, totalCards) {
   const height = 877;
   const margin = 47;
   const bottom = height - 61;
+  const planSpace = 84;
   const completed = sections.reduce((total, section) => total + section.items.length, 0);
   const pages = [];
   let canvas, context, cursor;
@@ -71,6 +72,37 @@ window.createResultsPdf = function (sections, logo, totalCards) {
     return lines;
   }
 
+  function itemText(item) {
+    return typeof item === "string" ? item : item.text;
+  }
+
+  function itemHeight(item, lines) {
+    return lines.length * 19 + 4 + (typeof item === "string" ? 0 : planSpace);
+  }
+
+  function writePlan(endDate) {
+    const left = margin + 25;
+    const right = width - margin;
+    const endLabel = width / 2 + 5;
+    writeText("Sākuma datums", left, cursor + 9, 12);
+    writeText("Beigu datums", endLabel, cursor + 9, 12);
+    if (endDate) writeText(endDate, endLabel + 105, cursor + 9, 12);
+    writeText("Komentāri", left, cursor + 36, 12);
+    context.strokeStyle = "#88867e";
+    context.lineWidth = 0.75;
+    context.beginPath();
+    context.moveTo(left + 111, cursor + 14);
+    context.lineTo(endLabel - 20, cursor + 14);
+    context.moveTo(endLabel + 101, cursor + 14);
+    context.lineTo(right, cursor + 14);
+    context.moveTo(left + 76, cursor + 41);
+    context.lineTo(right, cursor + 41);
+    context.moveTo(left, cursor + 64);
+    context.lineTo(right, cursor + 64);
+    context.stroke();
+    cursor += planSpace;
+  }
+
   function finishPage() {
     const jpeg = canvas.toDataURL("image/jpeg", 0.9).split(",")[1];
     pages.push(Uint8Array.from(atob(jpeg), char => char.charCodeAt(0)));
@@ -78,7 +110,9 @@ window.createResultsPdf = function (sections, logo, totalCards) {
 
   newPage();
   for (const section of sections) {
-    if (cursor + 75 > bottom) {
+    const firstItem = section.items[0];
+    const firstHeight = firstItem ? itemHeight(firstItem, wrap(itemText(firstItem))) : 23;
+    if (cursor + 49 + firstHeight > bottom) {
       finishPage();
       newPage();
     }
@@ -88,8 +122,8 @@ window.createResultsPdf = function (sections, logo, totalCards) {
       cursor += 23;
     }
     for (const item of section.items) {
-      const lines = wrap(item);
-      if (cursor + lines.length * 19 > bottom) {
+      const lines = wrap(itemText(item));
+      if (cursor + itemHeight(item, lines) > bottom) {
         finishPage();
         newPage();
         sectionHeader(section, true);
@@ -100,6 +134,7 @@ window.createResultsPdf = function (sections, logo, totalCards) {
         cursor += 19;
       }
       cursor += 4;
+      if (typeof item !== "string") writePlan(item.endDate);
     }
     cursor += 11;
   }
