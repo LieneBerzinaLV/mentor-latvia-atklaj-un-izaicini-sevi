@@ -1,0 +1,887 @@
+<!doctype html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#19142a">
+<meta name="description" content="Aktivitāšu un izaicinājumu kāršu spēle jaunietim un mentoram.">
+<title>Atklāj un izaicini sevi</title>
+<style>
+  :root { color-scheme: dark; --bg:#19142a; --panel:#231d36; --line:#40354f; --text:#faf6ef; --muted:#c4b8ce; --lime:#dfef82; --ink:#241e32; --pink:#ffc2cb; --purple:#bbabfa; }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  body { margin:0; background:radial-gradient(ellipse at 70% 0%, #31234a 0, transparent 47%), var(--bg); color:var(--text); font:1rem/1.5 system-ui,sans-serif; min-height:100vh; }
+  button,input,textarea { font:inherit; }
+  button { cursor:pointer; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible { outline:3px solid var(--lime); outline-offset:4px; }
+  .shell { max-width:1100px; margin:auto; padding:0 clamp(16px,5vw,54px); }
+  header { min-height:75px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); gap:12px; }
+  .brand { display:flex; align-items:center; gap:11px; font-weight:750; }
+  .brand-mark { width:27px; height:27px; position:relative; flex:none; }
+  .brand-mark::before,.brand-mark::after { content:""; position:absolute; width:15px; height:21px; border:1.5px solid var(--lime); border-radius:4px; top:2px; left:3px; transform:rotate(-18deg); }
+  .brand-mark::after { background:var(--lime); left:9px; transform:rotate(15deg); }
+  h1,h2,h3,p { margin:0; }
+  .intro { padding:clamp(34px,6vw,65px) 0 29px; }
+  h1 { font-size:clamp(2.55rem,7.2vw,5.25rem); max-width:11ch; line-height:.97; letter-spacing:-.075em; font-weight:850; text-wrap:balance; }
+  .intro p { color:var(--muted); margin-top:17px; max-width:620px; }
+  .layout { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); gap:20px; align-items:start; }
+  .panel { border:1px solid var(--line); border-radius:25px; padding:clamp(15px,3vw,26px); background:var(--panel); min-width:0; }
+  .status { display:flex; gap:10px; align-items:center; justify-content:space-between; color:var(--muted); font-size:.88rem; margin-bottom:13px; }
+  progress { display:block; appearance:none; border:0; width:100%; height:5px; background:var(--line); border-radius:20px; overflow:hidden; }
+  progress::-webkit-progress-bar { background:var(--line); }
+  progress::-webkit-progress-value { background:var(--lime); }
+  progress::-moz-progress-bar { background:var(--lime); }
+  .card { position:relative; isolation:isolate; display:grid; align-content:center; min-height:285px; margin:17px 0; overflow:hidden; padding:28px; border-radius:19px; background:var(--purple); color:var(--ink); }
+  .card::before,.card::after { content:""; position:absolute; z-index:-1; pointer-events:none; border:1px solid currentColor; opacity:.2; width:260px; height:260px; border-radius:50%; top:-138px; right:-88px; box-shadow:0 0 0 18px currentColor; }
+  .card::after { width:170px; height:170px; top:auto; right:auto; bottom:-130px; left:-80px; opacity:.13; }
+  .card[data-kind="challenge"] { background:var(--pink); }
+  .card[data-kind="activity"] { background:#eee8fc; }
+  .card[data-kind="end"] { background:var(--lime); }
+  .card-label { font-weight:750; font-size:.77rem; text-transform:uppercase; letter-spacing:.12em; margin-bottom:13px; }
+  .card h2 { font-size:clamp(1.7rem,4vw,3rem); line-height:1.06; letter-spacing:-.046em; text-wrap:balance; max-width:17ch; }
+  .card p:not(.card-label) { margin-top:14px; max-width:34ch; }
+  .players { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; padding:0 0 12px; }
+  input,textarea { min-width:0; border:1px solid var(--line); border-radius:9px; background:var(--bg); color:var(--text); padding:7px 10px; }
+  input[type="number"] { width:5.2rem; }
+  .button { border:1px solid transparent; border-radius:12px; min-height:45px; padding:9px 14px; color:var(--ink); background:var(--lime); font-weight:750; line-height:1.25; }
+  .button:hover { filter:brightness(1.09); }
+  .button.secondary { background:transparent; color:var(--text); border-color:#766889; }
+  .button.maybe { background:var(--purple); }
+  .button.no { background:var(--pink); }
+  #draw { width:100%; }
+  .choices { display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr)); }
+  .helper { color:var(--muted); font-size:.91rem; margin-bottom:10px; }
+  #challenge-date { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:12px; }
+  .results h2 { font-size:1.3rem; letter-spacing:-.035em; margin-bottom:13px; }
+  details { border:1px solid var(--line); border-radius:13px; margin:8px 0; background:var(--bg); }
+  summary { display:flex; align-items:center; justify-content:space-between; gap:10px; cursor:pointer; list-style:none; padding:11px 12px; font-weight:650; }
+  summary::-webkit-details-marker { display:none; }
+  summary::after { content:"+"; color:var(--muted); font-size:1.1rem; }
+  details[open] summary::after { content:"−"; }
+  summary span:first-child { flex:1; }
+  .count { color:var(--muted); font-variant-numeric:tabular-nums; }
+  .pile { padding:0 12px 12px; overflow-wrap:anywhere; }
+  .pile ul { margin:0; padding-left:19px; }
+  .pile li + li { margin-top:7px; }
+  .pile p { color:var(--muted); font-size:.89rem; }
+  .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+  .reset { margin:19px 0 35px; }
+  dialog { color:var(--text); background:var(--panel); border:1px solid #766889; border-radius:22px; box-shadow:0 18px 80px #0008; padding:0; width:min(580px,calc(100% - 24px)); max-height:calc(100dvh - 24px); }
+  dialog::backdrop { background:#100b1bdc; }
+  .dialog-content { padding:clamp(17px,4vw,27px); }
+  .dialog-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
+  .dialog-head h2 { line-height:1.13; }
+  .dialog-close { min-width:45px; font-size:1.25rem; padding:5px; }
+  .dialog-content ol { padding-left:23px; }
+  .dialog-content li + li { margin-top:8px; }
+  .dialog-content p + p { margin-top:10px; }
+  .plan-row { display:grid; grid-template-columns:1fr minmax(135px,auto); gap:8px; align-items:center; padding:12px 0; border-bottom:1px solid var(--line); }
+  .plan-row input { width:100%; }
+  textarea { display:block; width:100%; min-height:85px; margin-top:6px; resize:vertical; }
+  .plan-notes { display:block; margin-top:18px; }
+  @media(max-width:710px) { .layout { grid-template-columns:1fr; } .card { min-height:238px; padding:21px; } .intro p { margin-top:12px; } dialog { margin:12px auto auto; } }
+  @media(max-width:400px) { .plan-row { grid-template-columns:1fr; } .choices { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span>Mentor Latvia</div>
+    <button class="button secondary" id="open-rules" type="button">Noteikumi</button>
+  </header>
+  <main>
+    <div class="intro">
+      <h1>Atklāj un izaicini sevi</h1>
+      <p>Izvelc kārti, pārrunājiet ideju un atklājiet, ko gribētos izmēģināt.</p>
+    </div>
+    <div class="layout">
+      <section class="panel" aria-label="Kāršu kava">
+        <div class="status"><span id="turn"></span><span id="progress-label"></span></div>
+        <progress id="progress" value="0" max="100" aria-label="Sašķirotās kārtis"></progress>
+        <div class="card" id="card" data-kind="deck" aria-live="polite" aria-atomic="true">
+          <p class="card-label" id="card-label"></p>
+          <h2 id="card-title"></h2>
+          <p id="card-description"></p>
+        </div>
+        <div class="players" id="setup">
+          <label for="players">Spēlētāju skaits</label>
+          <input id="players" type="number" inputmode="numeric" min="1" step="1" value="2">
+        </div>
+        <button class="button" id="draw" type="button">Izvilkt kārti</button>
+        <div id="response" hidden>
+          <p class="helper" id="prompt"></p>
+          <div id="challenge-date" hidden>
+            <label for="deadline">Līdz kuram datumam? (nav obligāti)</label>
+            <input id="deadline" type="date">
+          </div>
+          <div class="choices" id="activity-buttons">
+            <button class="button" type="button" data-choice="yes">Vēlos izmēģināt</button>
+            <button class="button maybe" type="button" data-choice="maybe">Varbūt</button>
+            <button class="button no" type="button" data-choice="no">Nevēlos izmēģināt</button>
+          </div>
+          <div class="choices" id="challenge-buttons" hidden>
+            <button class="button" type="button" data-choice="yes">Pieņemt izaicinājumu</button>
+            <button class="button no" type="button" data-choice="no">Nepieņemt</button>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="button secondary" id="undo" type="button" hidden>Atcelt pēdējo izvēli</button>
+        </div>
+      </section>
+      <aside class="panel results" aria-labelledby="results-title">
+        <h2 id="results-title">Sašķirotās kārtis</h2>
+        <details><summary><span>Vēlos izmēģināt</span><span class="count" id="count-yes">0</span></summary><div class="pile" id="pile-yes"></div></details>
+        <details><summary><span>Varbūt</span><span class="count" id="count-maybe">0</span></summary><div class="pile" id="pile-maybe"></div></details>
+        <details><summary><span>Nevēlos izmēģināt</span><span class="count" id="count-no">0</span></summary><div class="pile" id="pile-no"></div></details>
+        <div class="actions"><button class="button secondary" id="open-plan" type="button">Atvērt plānu</button></div>
+      </aside>
+    </div>
+    <div class="reset"><button class="button secondary" id="reset" type="button" hidden>Sākt jaunu spēli</button></div>
+  </main>
+</div>
+<dialog id="rules" aria-labelledby="rules-title">
+  <div class="dialog-content">
+    <div class="dialog-head"><h2 id="rules-title">Spēles noteikumi</h2><form method="dialog"><button class="button secondary dialog-close" aria-label="Aizvērt noteikumus">×</button></form></div>
+    <p><strong>1 vai vairāk spēlētāju · 30–60 minūtes</strong></p>
+    <p>Spēles mērķis ir iepazīt jaunieša intereses un atrast idejas kopīgām aktivitātēm.</p>
+    <ol>
+      <li>Vienā kavā ir sajauktas 90 aktivitāšu kārtis un 10 izaicinājumu kārtis.</li>
+      <li>Spēlētāji pēc kārtas izvelk pa vienai kārtij, izlasa to un pārrunā izlasīto.</li>
+      <li>Jaunietis izvēlas, vai aktivitāti vēlas izmēģināt, vēl grib par to padomāt vai nevēlas izmēģināt.</li>
+      <li>Ja izvilkts izaicinājums, izlemiet, vai to pieņemt. Pieņemtais izaicinājums tiek pierakstīts plānā, un tam var pievienot termiņu.</li>
+      <li>Kad visas kārtis sašķirotas, pārrunājiet, ko no grupas “Vēlos izmēģināt” gribētos darīt tuvākajā laikā. Izvēlēto atzīmējiet plānā.</li>
+    </ol>
+  </div>
+</dialog>
+<dialog id="plan" aria-labelledby="plan-title">
+  <div class="dialog-content">
+    <div class="dialog-head"><h2 id="plan-title">Mūsu plāns</h2><form method="dialog"><button class="button secondary dialog-close" aria-label="Aizvērt plānu">×</button></form></div>
+    <p class="helper">Atzīmējiet aktivitātes, ko gribat īstenot. Pieņemtie izaicinājumi jau ir atzīmēti.</p>
+    <div id="plan-list"></div>
+    <label class="plan-notes" for="notes">Piezīmes</label>
+    <textarea id="notes" placeholder="Piemēram, ar ko sāksim?"></textarea>
+    <div class="actions"><button class="button" id="download" type="button">Lejupielādēt plānu</button></div>
+  </div>
+</dialog>
+<script id="card-data" type="application/json">
+[
+  {
+    "id": 1,
+    "text": "Apmeklēt ēst gatavošanas meistarklasi",
+    "challenge": false
+  },
+  {
+    "id": 3,
+    "text": "Aiziet uz kino",
+    "challenge": false
+  },
+  {
+    "id": 5,
+    "text": "Apmeklēt hokeja spēli",
+    "challenge": false
+  },
+  {
+    "id": 7,
+    "text": "Apmeklēt basketbola spēli",
+    "challenge": false
+  },
+  {
+    "id": 9,
+    "text": "Apmeklēt futbola spēli",
+    "challenge": false
+  },
+  {
+    "id": 11,
+    "text": "Apmeklēt spēli",
+    "challenge": false
+  },
+  {
+    "id": 13,
+    "text": "Apmeklēt autosacīkstes",
+    "challenge": false
+  },
+  {
+    "id": 15,
+    "text": "Doties izjādē ar zirgu",
+    "challenge": false
+  },
+  {
+    "id": 17,
+    "text": "Apmeklēt teātra izrādi",
+    "challenge": false
+  },
+  {
+    "id": 19,
+    "text": "Apmeklēt baleta izrādi",
+    "challenge": false
+  },
+  {
+    "id": 21,
+    "text": "Apmeklēt operu",
+    "challenge": false
+  },
+  {
+    "id": 23,
+    "text": "Apmeklēt mākslas izstādi",
+    "challenge": false
+  },
+  {
+    "id": 25,
+    "text": "Apmeklēt koncertu",
+    "challenge": false
+  },
+  {
+    "id": 27,
+    "text": "Doties pārgājienā gar jūru",
+    "challenge": false
+  },
+  {
+    "id": 29,
+    "text": "Doties pārgājienā ar purva kurpēm",
+    "challenge": false
+  },
+  {
+    "id": 31,
+    "text": "Mācīties orientēties",
+    "challenge": false
+  },
+  {
+    "id": 33,
+    "text": "Piedalīties rogainingā",
+    "challenge": false
+  },
+  {
+    "id": 35,
+    "text": "Uzkāpt skatu tornī",
+    "challenge": false
+  },
+  {
+    "id": 37,
+    "text": "Doties vērot lidmašīnas",
+    "challenge": false
+  },
+  {
+    "id": 39,
+    "text": "Izbraukt ar kartingiem",
+    "challenge": false
+  },
+  {
+    "id": 41,
+    "text": "Doties lēkāt pa batutiem",
+    "challenge": false
+  },
+  {
+    "id": 43,
+    "text": "Izbraukt ar riteni",
+    "challenge": false
+  },
+  {
+    "id": 45,
+    "text": "Izbraukt ar skrituļslidām",
+    "challenge": false
+  },
+  {
+    "id": 47,
+    "text": "Pastaigāties pa augsto virvju trasēm",
+    "challenge": false
+  },
+  {
+    "id": 49,
+    "text": "Izmēģināt klinšu kāpšanu",
+    "challenge": false
+  },
+  {
+    "id": 51,
+    "text": "Piedalīties skriešanas sacensībās",
+    "challenge": false
+  },
+  {
+    "id": 53,
+    "text": "Apmeklēt cirka izrādi",
+    "challenge": false
+  },
+  {
+    "id": 55,
+    "text": "Apmeklēt zinātnes muzeju",
+    "challenge": false
+  },
+  {
+    "id": 57,
+    "text": "Doties vērot putnus",
+    "challenge": false
+  },
+  {
+    "id": 59,
+    "text": "Doties sēņot",
+    "challenge": false
+  },
+  {
+    "id": 61,
+    "text": "Doties ogot",
+    "challenge": false
+  },
+  {
+    "id": 63,
+    "text": "Apmeklēt zooloģisko dārzu",
+    "challenge": false
+  },
+  {
+    "id": 65,
+    "text": "Izbraukt ar karuseļiem",
+    "challenge": false
+  },
+  {
+    "id": 67,
+    "text": "Apmeklēt izlaušanās istabu",
+    "challenge": false
+  },
+  {
+    "id": 69,
+    "text": "Apmeklēt mākslas meistarklasi",
+    "challenge": false
+  },
+  {
+    "id": 71,
+    "text": "Apmeklēt izglītojošu lekciju",
+    "challenge": false
+  },
+  {
+    "id": 73,
+    "text": "Apmeklēt piedzīvojumu parku",
+    "challenge": false
+  },
+  {
+    "id": 75,
+    "text": "Izmēģināt virtuālās realitātes spēles",
+    "challenge": false
+  },
+  {
+    "id": 77,
+    "text": "Apmeklēt jogu",
+    "challenge": false
+  },
+  {
+    "id": 79,
+    "text": "Uzrakstīt stāstu vai dzejoli",
+    "challenge": false
+  },
+  {
+    "id": 81,
+    "text": "Doties uz dzīvnieku patversmi",
+    "challenge": false
+  },
+  {
+    "id": 83,
+    "text": "Izveidot CV",
+    "challenge": false
+  },
+  {
+    "id": 85,
+    "text": "Izveidot motivācijas vēstuli",
+    "challenge": false
+  },
+  {
+    "id": 87,
+    "text": "Izveidot sapņu kolāžu",
+    "challenge": false
+  },
+  {
+    "id": 89,
+    "text": "Spēlēt galda spēles",
+    "challenge": false
+  },
+  {
+    "id": 91,
+    "text": "Doties piknikā",
+    "challenge": false
+  },
+  {
+    "id": 93,
+    "text": "Piedalīties talkā",
+    "challenge": false
+  },
+  {
+    "id": 95,
+    "text": "Apmeklēt spa",
+    "challenge": false
+  },
+  {
+    "id": 97,
+    "text": "Apmeklēt ūdens atrakcijas",
+    "challenge": false
+  },
+  {
+    "id": 99,
+    "text": "Apmeklēt deju nodarbību",
+    "challenge": false
+  },
+  {
+    "id": 101,
+    "text": "Apmeklēt bibliotēku",
+    "challenge": false
+  },
+  {
+    "id": 103,
+    "text": "Doties izbraucienā ar laivām",
+    "challenge": false
+  },
+  {
+    "id": 105,
+    "text": "Izbraukt ar kuģīti",
+    "challenge": false
+  },
+  {
+    "id": 107,
+    "text": "Izbraukt ar supa dēli",
+    "challenge": false
+  },
+  {
+    "id": 109,
+    "text": "Izlasīt jauniešu žūrijas ieteiktu grāmatu",
+    "challenge": false
+  },
+  {
+    "id": 111,
+    "text": "Doties slēpot ar kalnu slēpēm",
+    "challenge": false
+  },
+  {
+    "id": 113,
+    "text": "Doties slēpot ar distanču slēpēm",
+    "challenge": false
+  },
+  {
+    "id": 115,
+    "text": "Doties braukt ar sniega dēli",
+    "challenge": false
+  },
+  {
+    "id": 117,
+    "text": "Izbraukt ar ūdens velosipēdu",
+    "challenge": false
+  },
+  {
+    "id": 119,
+    "text": "Palikt pa nakti teltī",
+    "challenge": false
+  },
+  {
+    "id": 121,
+    "text": "Uzfilmēt reel video",
+    "challenge": false
+  },
+  {
+    "id": 123,
+    "text": "Apmeklēt Motormuzeju",
+    "challenge": false
+  },
+  {
+    "id": 125,
+    "text": "Apmeklēt Nacionālo mākslas muzeju",
+    "challenge": false
+  },
+  {
+    "id": 127,
+    "text": "Apmeklēt Dabas muzeju",
+    "challenge": false
+  },
+  {
+    "id": 129,
+    "text": "Apmeklēt Medicīnas muzeju",
+    "challenge": false
+  },
+  {
+    "id": 131,
+    "text": "Aizbraukt uz molu vērot kuģus",
+    "challenge": false
+  },
+  {
+    "id": 133,
+    "text": "Pabarot putnus",
+    "challenge": false
+  },
+  {
+    "id": 135,
+    "text": "Pagatavot ēst uz ugunskura",
+    "challenge": false
+  },
+  {
+    "id": 137,
+    "text": "Uzņemt jaunu profila bildi sociālajiem tīkliem",
+    "challenge": false
+  },
+  {
+    "id": 139,
+    "text": "Iemācīties adīt",
+    "challenge": false
+  },
+  {
+    "id": 141,
+    "text": "Iemācīties tamborēt",
+    "challenge": false
+  },
+  {
+    "id": 143,
+    "text": "Iemācīties šūt",
+    "challenge": false
+  },
+  {
+    "id": 145,
+    "text": "Iemācīties izšūt",
+    "challenge": false
+  },
+  {
+    "id": 147,
+    "text": "Iemācīties nomainīt mašīnai riepu",
+    "challenge": false
+  },
+  {
+    "id": 149,
+    "text": "Uzspēlēt golfu",
+    "challenge": false
+  },
+  {
+    "id": 151,
+    "text": "Uzspēlēt diska golfu",
+    "challenge": false
+  },
+  {
+    "id": 153,
+    "text": "Uzgleznot gleznu",
+    "challenge": false
+  },
+  {
+    "id": 155,
+    "text": "Uzcelt sniegavīru",
+    "challenge": false
+  },
+  {
+    "id": 157,
+    "text": "Pabraukāties ar ragaviņām",
+    "challenge": false
+  },
+  {
+    "id": 159,
+    "text": "Salasīt ziedu pušķi",
+    "challenge": false
+  },
+  {
+    "id": 161,
+    "text": "Iemācīties iekurt ugunskuru",
+    "challenge": false
+  },
+  {
+    "id": 163,
+    "text": "Iemācīties uztaisīt origami",
+    "challenge": false
+  },
+  {
+    "id": 165,
+    "text": "Doties makšķerēt",
+    "challenge": false
+  },
+  {
+    "id": 167,
+    "text": "Apmeklēt Latvijas Etnogrāfisko brīvdabas muzeju",
+    "challenge": false
+  },
+  {
+    "id": 169,
+    "text": "Sākt mācīties jaunu valodu",
+    "challenge": false
+  },
+  {
+    "id": 171,
+    "text": "Apmeklēt trīs pilis vai muižas Latvijā",
+    "challenge": false
+  },
+  {
+    "id": 173,
+    "text": "Doties izbraucienā ar vilcienu",
+    "challenge": false
+  },
+  {
+    "id": 175,
+    "text": "Apmeklēt kādu no Latvijas rezervātiem",
+    "challenge": false
+  },
+  {
+    "id": 177,
+    "text": "Piedalīties foto orientēšanās pasākumā",
+    "challenge": false
+  },
+  {
+    "id": 179,
+    "text": "Izmēģināt lāzertagu",
+    "challenge": false
+  },
+  {
+    "id": 187,
+    "text": "Aizbraukt uz visām Latvijas valsts nozīmes pilsētām",
+    "challenge": true
+  },
+  {
+    "id": 189,
+    "text": "Noiet nedēļā 50 000 soļu",
+    "challenge": true
+  },
+  {
+    "id": 191,
+    "text": "Izmēģināt trīs dažādu valstu virtuves",
+    "challenge": true
+  },
+  {
+    "id": 193,
+    "text": "Nedēļu atturēties no viena kaitīga ieraduma",
+    "challenge": true
+  },
+  {
+    "id": 195,
+    "text": "Nedēļu katru dienu pateikt sev komplimentu",
+    "challenge": true
+  },
+  {
+    "id": 197,
+    "text": "Nedēļu katru dienu pateikt komplimentu kādam citam",
+    "challenge": true
+  },
+  {
+    "id": 199,
+    "text": "Nedēļu katru dienu pierakstīt vienu pozitīvu lietu, kas ar tevi šodien ir noticis",
+    "challenge": true
+  },
+  {
+    "id": 201,
+    "text": "Dienu nelietot sociālos tīklus",
+    "challenge": true
+  },
+  {
+    "id": 203,
+    "text": "Nedēļu katru dienu veltīt 5 minūtes lasīšanai",
+    "challenge": true
+  },
+  {
+    "id": 205,
+    "text": "Izveido sarakstu ar 10 lietām, kas tev palīdz nomierināties, kad esi satraucies",
+    "challenge": true
+  }
+]
+</script>
+<script>
+  const cards = JSON.parse(document.getElementById("card-data").textContent);
+  const byId = new Map(cards.map(card => [card.id, card]));
+  const groups = ["yes", "maybe", "no"];
+  const storageKey = "mentor-latvia-atklaj-un-izaicini-sevi-v1";
+  const el = id => document.getElementById(id);
+  let state = restore();
+
+  function fresh(players = 2) {
+    const deck = cards.map(card => card.id);
+    for (let index = deck.length - 1; index > 0; index--) {
+      const other = Math.floor(Math.random() * (index + 1));
+      [deck[index], deck[other]] = [deck[other], deck[index]];
+    }
+    return {deck, current: null, currentDeadline: "", answers: [], plan: {}, notes: "", players};
+  }
+
+  function restore() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey));
+      if (saved) return saved;
+    } catch { /* The game remains playable when storage is unavailable. */ }
+    return fresh();
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(state));
+    } catch { /* Keep the current round available in memory. */ }
+  }
+
+  function displayDate(date) {
+    return date ? date.split("-").reverse().join(".") + "." : "";
+  }
+
+  function heading(kind, label, title, description) {
+    el("card").dataset.kind = kind;
+    el("card-label").textContent = label;
+    el("card-title").textContent = title;
+    el("card-description").textContent = description;
+    el("card-description").hidden = !description;
+  }
+
+  function render() {
+    const card = byId.get(state.current);
+    const completed = state.answers.length;
+    const finished = completed === cards.length;
+    const started = Boolean(card || completed);
+    const player = completed % state.players + 1;
+    el("setup").hidden = started;
+    el("turn").textContent = finished ? "Spēle pabeigta" : !started ? "Spēles sākums" : state.players === 1 ? "Tava kārta" : player + ". spēlētāja kārta";
+    el("progress").value = completed;
+    el("progress-label").textContent = completed + " / " + cards.length + " sašķirotas";
+    el("draw").hidden = Boolean(card || finished);
+    el("response").hidden = !card;
+    el("undo").hidden = Boolean(card || !completed);
+    el("reset").hidden = !started;
+    if (card) {
+      heading(card.challenge ? "challenge" : "activity", card.challenge ? "Izaicinājums" : "Aktivitāte", card.text, "");
+      el("prompt").textContent = card.challenge ? "Pārrunājiet, vai vēlaties pieņemt izaicinājumu." : "Pārrunājiet ideju. Vai jaunietis grib to izmēģināt?";
+      el("activity-buttons").hidden = card.challenge;
+      el("challenge-buttons").hidden = !card.challenge;
+      el("challenge-date").hidden = !card.challenge;
+      el("deadline").value = state.currentDeadline || "";
+    } else if (finished) {
+      heading("end", "Spēles noslēgums", "Ko gribat izmēģināt vispirms?", "Pārrunājiet izvēlētās kārtis un atveriet plānu.");
+    } else {
+      heading("deck", "Kāršu kava", "Izvelc " + (started ? "nākamo" : "pirmo") + " kārti!", "");
+    }
+    for (const group of groups) {
+      const answers = state.answers.filter(answer => answer.group === group);
+      el("count-" + group).textContent = answers.length;
+      const list = document.createElement(answers.length ? "ul" : "p");
+      if (!answers.length) list.textContent = "Šeit vēl nav kāršu.";
+      for (const answer of answers) {
+        const item = document.createElement("li");
+        const entry = byId.get(answer.id);
+        const planned = state.plan[entry.id];
+        const date = planned?.selected ? displayDate(planned.date) : "";
+        item.textContent = (entry.challenge ? "Izaicinājums · " : "") + entry.text + (date ? " · līdz " + date : "");
+        list.append(item);
+      }
+      el("pile-" + group).replaceChildren(list);
+    }
+  }
+
+  function focusCard() {
+    el("card-title").tabIndex = -1;
+    el("card-title").focus({preventScroll: true});
+  }
+
+  function draw() {
+    if (state.current || !state.deck.length) return;
+    if (!state.answers.length) {
+      if (!el("players").value || !el("players").reportValidity()) {
+        el("players").focus();
+        return;
+      }
+      state.players = Number(el("players").value);
+    }
+    state.current = state.deck.pop();
+    state.currentDeadline = "";
+    save();
+    render();
+    focusCard();
+  }
+
+  function choose(group) {
+    const card = byId.get(state.current);
+    if (!card || card.challenge && group === "maybe") return;
+    state.answers.push({id: card.id, group});
+    if (card.challenge && group === "yes") {
+      state.plan[card.id] = {selected: true, date: el("deadline").value};
+    } else if (group !== "yes") {
+      delete state.plan[card.id];
+    }
+    state.current = null;
+    state.currentDeadline = "";
+    save();
+    render();
+    (el("draw").hidden ? el("open-plan") : el("draw")).focus({preventScroll: true});
+  }
+
+  function showPlan() {
+    const list = el("plan-list");
+    list.replaceChildren();
+    el("notes").value = state.notes;
+    const choices = state.answers.filter(answer => answer.group === "yes");
+    if (!choices.length) {
+      const empty = document.createElement("p");
+      empty.textContent = "Izvēlētās aktivitātes un pieņemtie izaicinājumi parādīsies šeit.";
+      list.append(empty);
+    }
+    for (const {id} of choices) {
+      const card = byId.get(id);
+      const row = document.createElement("div");
+      row.className = "plan-row";
+      const label = document.createElement("label");
+      const check = document.createElement("input");
+      check.type = "checkbox";
+      check.checked = Boolean(state.plan[id]?.selected);
+      check.disabled = card.challenge;
+      label.append(check, " " + card.text);
+      const date = document.createElement("input");
+      date.type = "date";
+      date.setAttribute("aria-label", "Termiņš · " + card.text);
+      date.value = state.plan[id]?.date || "";
+      date.disabled = !check.checked;
+      const update = () => {
+        state.plan[id] = {selected: check.checked, date: date.value};
+        date.disabled = !check.checked;
+        save();
+        render();
+      };
+      check.addEventListener("change", update);
+      date.addEventListener("change", update);
+      row.append(label, date);
+      list.append(row);
+    }
+    el("plan").showModal();
+    el("plan").scrollTop = 0;
+  }
+
+  function downloadPlan() {
+    const lines = ["Atklāj un izaicini sevi", "Mūsu plāns", ""];
+    for (const {id, group} of state.answers) {
+      const item = state.plan[id];
+      if (group !== "yes" || !item?.selected) continue;
+      const card = byId.get(id);
+      lines.push("• " + (card.challenge ? "Izaicinājums · " : "") + card.text + (item.date ? " · līdz " + displayDate(item.date) : ""));
+    }
+    if (state.notes.trim()) lines.push("", "Piezīmes", state.notes.trim());
+    const url = URL.createObjectURL(new Blob([lines.join("\n")], {type: "text/plain;charset=utf-8"}));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "musu-plans.txt";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  el("open-rules").addEventListener("click", () => {
+    el("rules").showModal();
+    el("rules").scrollTop = 0;
+  });
+  el("draw").addEventListener("click", draw);
+  document.querySelectorAll("[data-choice]").forEach(button => {
+    button.addEventListener("click", () => choose(button.dataset.choice));
+  });
+  el("undo").addEventListener("click", () => {
+    if (state.current || !state.answers.length) return;
+    state.current = state.answers.pop().id;
+    state.currentDeadline = state.plan[state.current]?.date || "";
+    save();
+    render();
+    focusCard();
+  });
+  el("open-plan").addEventListener("click", showPlan);
+  el("deadline").addEventListener("input", () => {
+    state.currentDeadline = el("deadline").value;
+    save();
+  });
+  el("notes").addEventListener("input", () => {
+    state.notes = el("notes").value;
+    save();
+  });
+  el("download").addEventListener("click", downloadPlan);
+  el("reset").addEventListener("click", () => {
+    if (!confirm("Vai sākt jaunu spēli? Pašreizējās izvēles un plāns tiks dzēsti.")) return;
+    state = fresh(state.players);
+    save();
+    render();
+    el("draw").focus();
+  });
+  el("players").value = state.players;
+  render();
+</script>
+</body>
+</html>
