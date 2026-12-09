@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#efeee6">
-<meta name="description" content="Aktivitāšu un izaicinājumu kāršu spēle jaunietim un mentoram.">
+<meta name="description" content="Kāršu spēle, kurā vari atklāt aktivitātes un izvēlēties izaicinājumus.">
 <title>Atklāj un izaicini sevi</title>
 <style>
   :root { color-scheme:light; --green:#00b469; --beige:#efeee6; --purple:#af74ff; --orange:#ffbc8c; --yellow:#ffff5c; --black:#000000; --white:#ffffff; --line:#00000026; }
@@ -38,9 +38,7 @@
   .card-label { font-size:.77rem; text-transform:uppercase; letter-spacing:.11em; margin-bottom:10px; }
   .card h2 { font-size:clamp(1.7rem,4vw,2.8rem); line-height:1.06; letter-spacing:-.043em; text-wrap:balance; }
   .card p:not(.card-label) { margin-top:13px; }
-  .players { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; padding:0 0 12px; }
   input { min-width:0; border:1px solid var(--line); border-radius:9px; background:var(--white); color:var(--black); padding:7px 10px; accent-color:var(--green); }
-  input[type="number"] { width:5.2rem; }
   .button { border:1px solid transparent; border-radius:11px; min-height:44px; padding:9px 13px; color:var(--black); background:var(--green); line-height:1.2; }
   .button:hover { border-color:var(--black); }
   .button.secondary { background:var(--white); border-color:var(--line); }
@@ -92,7 +90,7 @@
   <main>
     <div class="intro">
       <h1>Atklāj un izaicini sevi</h1>
-      <p>Pārrunājiet kārtīs piedāvātās idejas un izvēlieties, ko gribētos izmēģināt.</p>
+      <p>Šķiro kārtis savā tempā un izvēlies, ko gribi izmēģināt.</p>
     </div>
     <div class="layout">
       <section class="panel" aria-label="Kāršu kava">
@@ -103,10 +101,6 @@
           <p class="card-label" id="card-label"></p>
           <h2 id="card-title"></h2>
           <p id="card-description"></p>
-        </div>
-        <div class="players" id="setup">
-          <label for="players">Spēlētāju skaits</label>
-          <input id="players" type="number" inputmode="numeric" min="1" step="1" value="2">
         </div>
         <button class="button" id="draw" type="button">Izvilkt pirmo kārti</button>
         <div id="response" hidden>
@@ -144,14 +138,14 @@
 <dialog id="rules" aria-labelledby="rules-title">
   <div class="dialog-content">
     <div class="dialog-head"><h2 id="rules-title">Spēles instrukcija</h2><form method="dialog"><button class="button secondary dialog-close" aria-label="Aizvērt noteikumus">×</button></form></div>
-    <p>1 vai vairāk spēlētāju · 30–60 minūtes</p>
+    <p>Individuāla spēle · 30–60 minūtes</p>
     <p>Spēles mērķis ir iepazīt jaunieša intereses un atrast idejas kopīgām aktivitātēm.</p>
     <ol>
       <li>Vienā kavā ir sajauktas 90 aktivitāšu kārtis un 10 izaicinājumu kārtis.</li>
-      <li>Izvelciet pirmo kārti un pārrunājiet to. Pēc katras atbildes atvērsies nākamā kārts. Spēlētāji pēc kārtas lasa kārtis.</li>
-      <li>Jaunietis izvēlas, vai aktivitāti vēlas izmēģināt, vēl grib par to padomāt vai nevēlas izmēģināt.</li>
-      <li>Ja izvilkts izaicinājums, izlemiet, vai to pieņemt. Pieņemtais izaicinājums parādīsies grupā “Vēlos izmēģināt”. Tam var pievienot termiņu.</li>
-      <li>Kad visas kārtis sašķirotas, pārrunājiet, ko no grupas “Vēlos izmēģināt” gribētos darīt tuvākajā laikā. Visas trīs kāršu grupas varat lejupielādēt PDF failā.</li>
+      <li>Izvelc pirmo kārti un izlasi to. Pēc katras atbildes atvērsies nākamā kārts.</li>
+      <li>Pie katras aktivitātes izvēlies “Vēlos izmēģināt”, “Varbūt” vai “Nevēlos izmēģināt”.</li>
+      <li>Ja izvelc izaicinājumu, izlem, vai to pieņemt. Pieņemtais izaicinājums parādīsies grupā “Vēlos izmēģināt”. Tam var pievienot termiņu.</li>
+      <li>Pārskati grupu “Vēlos izmēģināt” un izvēlies, ar ko sāksi. Visas trīs kāršu grupas vari lejupielādēt PDF failā arī spēles laikā.</li>
     </ol>
   </div>
 </dialog>
@@ -677,13 +671,13 @@
     save();
   }
 
-  function fresh(players = 2) {
+  function fresh() {
     const deck = cards.map(card => card.id);
     for (let index = deck.length - 1; index > 0; index--) {
       const other = Math.floor(Math.random() * (index + 1));
       [deck[index], deck[other]] = [deck[other], deck[index]];
     }
-    return {deck, current: null, currentDeadline: "", answers: [], plan: {}, players};
+    return {deck, current: null, currentDeadline: "", answers: [], plan: {}};
   }
 
   function restore() {
@@ -727,9 +721,7 @@
     const completed = state.answers.length;
     const finished = completed === cards.length;
     const started = Boolean(card || completed);
-    const player = completed % state.players + 1;
-    el("setup").hidden = started;
-    el("turn").textContent = finished ? "Spēle pabeigta" : !started ? "Spēles sākums" : state.players === 1 ? "Tava kārta" : player + ". spēlētāja kārta";
+    el("turn").textContent = finished ? "Spēle pabeigta" : "Kāršu kava";
     el("progress").value = completed;
     el("progress-label").textContent = completed + " / " + cards.length + " sašķirotas";
     el("draw").hidden = Boolean(card || finished);
@@ -738,13 +730,13 @@
     el("reset").hidden = !started;
     if (card) {
       heading(card.challenge ? "challenge" : "activity", card.challenge ? "Izaicinājums" : "Aktivitāte", card.text, "", card.id);
-      el("prompt").textContent = card.challenge ? "Pārrunājiet, vai vēlaties pieņemt izaicinājumu." : "Pārrunājiet ideju. Vai jaunietis grib to izmēģināt?";
+      el("prompt").textContent = card.challenge ? "Vai vēlies pieņemt izaicinājumu?" : "Vai vēlies to izmēģināt?";
       el("activity-buttons").hidden = card.challenge;
       el("challenge-buttons").hidden = !card.challenge;
       el("challenge-date").hidden = !card.challenge;
       el("deadline").value = state.currentDeadline || "";
     } else if (finished) {
-      heading("end", "Spēles noslēgums", "Ko gribat izmēģināt vispirms?", "Pārrunājiet izvēlētās kārtis. Rezultātus varat lejupielādēt PDF failā.");
+      heading("end", "Spēles noslēgums", "Ko gribi izmēģināt vispirms?", "Pārskati savas izvēles. Rezultātus vari lejupielādēt PDF failā.");
     } else {
       heading("deck", "Kāršu kava", "Kāršu kava", "", 2);
     }
@@ -781,13 +773,6 @@
 
   function draw() {
     if (state.current || !state.deck.length) return;
-    if (!state.answers.length) {
-      if (!el("players").value || !el("players").reportValidity()) {
-        el("players").focus();
-        return;
-      }
-      state.players = Number(el("players").value);
-    }
     advance();
     save();
     render();
@@ -867,12 +852,11 @@
   });
   el("reset").addEventListener("click", () => {
     if (!confirm("Vai sākt jaunu spēli? Pašreizējās izvēles un plāns tiks dzēsti.")) return;
-    state = fresh(state.players);
+    state = fresh();
     save();
     render();
     el("draw").focus();
   });
-  el("players").value = state.players;
   render();
 </script>
 </body>
