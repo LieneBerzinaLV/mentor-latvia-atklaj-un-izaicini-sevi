@@ -34,7 +34,7 @@
   .card { position:relative; display:grid; justify-items:center; align-content:center; min-height:260px; margin:13px 0; padding:clamp(12px,2.4vw,21px); border-radius:15px; background:var(--beige); scroll-margin-top:12px; }
   .card[data-kind="challenge"] { background:var(--orange); }
   .card[data-kind="end"] { background:var(--yellow); justify-items:start; }
-  .card-art,.answer-art { background-size:500% 500%; background-repeat:no-repeat; aspect-ratio:252 / 358; }
+  .card-art { background-size:500% 500%; background-repeat:no-repeat; aspect-ratio:252 / 358; }
   .card-art { width:min(100%, clamp(170px,28vh,245px)); border-radius:10px; box-shadow:0 6px 16px #00000036; background-color:var(--purple); }
   .card:not([data-kind="end"]) .card-label,.card:not([data-kind="end"]) h2 { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
   .card-label { font-weight:800; font-size:.77rem; text-transform:uppercase; letter-spacing:.11em; margin-bottom:10px; }
@@ -52,8 +52,6 @@
   .button.no { background:var(--orange); }
   #draw { width:100%; }
   .choices { display:grid; gap:7px; grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr)); }
-  #activity-buttons button { display:flex; align-items:center; text-align:left; gap:8px; padding:6px; min-width:0; }
-  .answer-art { width:26px; flex:none; border-radius:3px; }
   .helper { font-size:.9rem; margin-bottom:9px; }
   #challenge-date { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:12px; }
   .results h2 { font-size:1.3rem; letter-spacing:-.035em; margin-bottom:12px; }
@@ -85,7 +83,7 @@
   .button:disabled { opacity:.55; cursor:default; }
   #download-status { margin-top:10px; }
   @media(max-width:710px) { .layout { grid-template-columns:1fr; } .card { min-height:220px; } .card-art { width:min(100%, 185px); } dialog { margin:12px auto auto; } }
-  @media(max-width:440px) { #activity-buttons { grid-template-columns:repeat(3,minmax(0,1fr)); } #activity-buttons button { justify-content:center; text-align:center; flex-wrap:wrap; font-size:.80rem; } }
+  @media(max-width:440px) { #activity-buttons { grid-template-columns:repeat(3,minmax(0,1fr)); } #activity-buttons button { font-size:.80rem; } }
 </style>
 </head>
 <body>
@@ -121,9 +119,9 @@
             <input id="deadline" type="date">
           </div>
           <div class="choices" id="activity-buttons">
-            <button class="button" type="button" data-choice="yes"><span class="answer-art" data-page="181" aria-hidden="true"></span>Vēlos izmēģināt</button>
-            <button class="button maybe" type="button" data-choice="maybe"><span class="answer-art" data-page="185" aria-hidden="true"></span>Varbūt</button>
-            <button class="button no" type="button" data-choice="no"><span class="answer-art" data-page="183" aria-hidden="true"></span>Nevēlos izmēģināt</button>
+            <button class="button" type="button" data-choice="yes">Vēlos izmēģināt</button>
+            <button class="button maybe" type="button" data-choice="maybe">Varbūt</button>
+            <button class="button no" type="button" data-choice="no">Nevēlos izmēģināt</button>
           </div>
           <div class="choices" id="challenge-buttons" hidden>
             <button class="button" type="button" data-choice="yes">Pieņemt izaicinājumu</button>
@@ -877,7 +875,6 @@
     render();
     el("draw").focus();
   });
-  document.querySelectorAll(".answer-art").forEach(art => setArtwork(art, Number(art.dataset.page)));
   el("players").value = state.players;
   render();
 </script>
