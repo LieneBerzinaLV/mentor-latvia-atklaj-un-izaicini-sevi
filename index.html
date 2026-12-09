@@ -16,17 +16,15 @@
   :focus-visible { outline:3px solid var(--black); outline-offset:3px; }
   .shell { max-width:1100px; margin:auto; padding:0 clamp(16px,5vw,54px); }
   header { min-height:72px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); gap:12px; }
-  .brand { display:flex; align-items:center; gap:11px; font-weight:800; }
-  .brand-mark { width:27px; height:27px; position:relative; flex:none; }
-  .brand-mark::before,.brand-mark::after { content:""; position:absolute; width:15px; height:21px; border:1.5px solid var(--black); border-radius:4px; top:2px; left:3px; transform:rotate(-18deg); }
-  .brand-mark::after { background:var(--green); left:9px; transform:rotate(15deg); }
+  .brand-logo { display:block; width:clamp(128px,24vw,169px); height:auto; }
   h1,h2,h3,p { margin:0; }
+  h1,h2,h3 { font-weight:400; }
   .intro { padding:clamp(23px,4vw,47px) 0 23px; }
-  h1 { font-size:clamp(2rem,6.2vw,4.2rem); line-height:1; letter-spacing:-.06em; font-weight:850; text-wrap:balance; }
+  h1 { font-size:clamp(2rem,6.2vw,4.2rem); line-height:1; letter-spacing:-.06em; text-wrap:balance; }
   .intro p { margin-top:11px; max-width:620px; }
   .layout { display:grid; grid-template-columns:minmax(0,1.58fr) minmax(0,1fr); gap:18px; align-items:start; }
   .panel { border:1px solid var(--line); border-radius:20px; padding:clamp(13px,3vw,23px); background:var(--white); min-width:0; }
-  .status { display:flex; gap:10px; align-items:center; justify-content:space-between; font-size:.88rem; font-weight:650; margin-bottom:11px; }
+  .status { display:flex; gap:10px; align-items:center; justify-content:space-between; font-size:.88rem; margin-bottom:11px; }
   progress { display:block; appearance:none; border:0; width:100%; height:5px; background:var(--beige); border-radius:20px; overflow:hidden; }
   progress::-webkit-progress-bar { background:var(--beige); }
   progress::-webkit-progress-value { background:var(--green); }
@@ -37,13 +35,13 @@
   .card-art { background-size:500% 500%; background-repeat:no-repeat; aspect-ratio:252 / 358; }
   .card-art { width:min(100%, clamp(170px,28vh,245px)); border-radius:10px; box-shadow:0 6px 16px #00000036; background-color:var(--purple); }
   .card:not([data-kind="end"]) .card-label,.card:not([data-kind="end"]) h2 { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
-  .card-label { font-weight:800; font-size:.77rem; text-transform:uppercase; letter-spacing:.11em; margin-bottom:10px; }
+  .card-label { font-size:.77rem; text-transform:uppercase; letter-spacing:.11em; margin-bottom:10px; }
   .card h2 { font-size:clamp(1.7rem,4vw,2.8rem); line-height:1.06; letter-spacing:-.043em; text-wrap:balance; }
   .card p:not(.card-label) { margin-top:13px; }
   .players { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; padding:0 0 12px; }
   input { min-width:0; border:1px solid var(--line); border-radius:9px; background:var(--white); color:var(--black); padding:7px 10px; accent-color:var(--green); }
   input[type="number"] { width:5.2rem; }
-  .button { border:1px solid transparent; border-radius:11px; min-height:44px; padding:9px 13px; color:var(--black); background:var(--green); font-weight:750; line-height:1.2; }
+  .button { border:1px solid transparent; border-radius:11px; min-height:44px; padding:9px 13px; color:var(--black); background:var(--green); line-height:1.2; }
   .button:hover { border-color:var(--black); }
   .button.secondary { background:var(--white); border-color:var(--line); }
   .button.secondary:hover { border-color:var(--black); }
@@ -56,7 +54,7 @@
   #challenge-date { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:12px; }
   .results h2 { font-size:1.3rem; letter-spacing:-.035em; margin-bottom:12px; }
   details { border:1px solid var(--line); border-radius:11px; margin:7px 0; background:var(--beige); }
-  summary { display:flex; align-items:center; justify-content:space-between; gap:10px; cursor:pointer; list-style:none; padding:10px 11px; font-weight:680; }
+  summary { display:flex; align-items:center; justify-content:space-between; gap:10px; cursor:pointer; list-style:none; padding:10px 11px; }
   summary::-webkit-details-marker { display:none; }
   summary::after { content:"+"; font-size:1.1rem; }
   details[open] summary::after { content:"−"; }
@@ -89,7 +87,7 @@
 <body>
 <div class="shell">
   <header>
-    <div class="brand"><span class="brand-mark" aria-hidden="true"></span>Mentor Latvia</div>
+    <img class="brand-logo" src="mentor-latvia-logo.png" alt="Mentor Latvia" width="708" height="189">
     <button class="button secondary" id="open-rules" type="button">Instrukcija</button>
   </header>
   <main>
@@ -147,7 +145,7 @@
 <dialog id="rules" aria-labelledby="rules-title">
   <div class="dialog-content">
     <div class="dialog-head"><h2 id="rules-title">Spēles instrukcija</h2><form method="dialog"><button class="button secondary dialog-close" aria-label="Aizvērt noteikumus">×</button></form></div>
-    <p><strong>1 vai vairāk spēlētāju · 30–60 minūtes</strong></p>
+    <p>1 vai vairāk spēlētāju · 30–60 minūtes</p>
     <p>Spēles mērķis ir iepazīt jaunieša intereses un atrast idejas kopīgām aktivitātēm.</p>
     <ol>
       <li>Vienā kavā ir sajauktas 90 aktivitāšu kārtis un 10 izaicinājumu kārtis.</li>
