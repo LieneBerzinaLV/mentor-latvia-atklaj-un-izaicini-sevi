@@ -9,8 +9,8 @@ window.createResultsPdf = function (sections, logo, totalCards) {
   const pages = [];
   let canvas, context, cursor;
 
-  function writeText(text, x, y, size, weight = 400) {
-    context.font = weight + " " + size + "px Arial, sans-serif";
+  function writeText(text, x, y, size) {
+    context.font = "400 " + size + "px Arial, sans-serif";
     context.fillStyle = "#000000";
     context.fillText(text, x, y);
   }
@@ -31,14 +31,14 @@ window.createResultsPdf = function (sections, logo, totalCards) {
     context.beginPath();
     context.roundRect(margin, 91, width - margin * 2, 95, 14);
     context.fill();
-    writeText("Atklāj un izaicini sevi", margin + 18, 131, 30, 700);
-    writeText("Spēles rezultāti", margin + 18, 156, 15, 700);
+    writeText("Atklāj un izaicini sevi", margin + 18, 131, 30);
+    writeText("Spēles rezultāti", margin + 18, 156, 15);
     writeText(completed + " no " + totalCards + " kārtīm sašķirotas", margin + 162, 156, 15);
     context.fillStyle = "#efeee6";
     context.fillRect(margin, height - 49, width - margin * 2, 1);
     writeText("Atklāj un izaicini sevi", margin, height - 30, 11);
     context.textAlign = "right";
-    writeText(String(pages.length + 1), width - margin, height - 30, 11, 700);
+    writeText(String(pages.length + 1), width - margin, height - 30, 11);
     context.textAlign = "left";
     cursor = 209;
   }
@@ -48,9 +48,9 @@ window.createResultsPdf = function (sections, logo, totalCards) {
     context.beginPath();
     context.roundRect(margin, cursor, width - margin * 2, 32, 7);
     context.fill();
-    writeText(section.label + (continued ? " (turpinājums)" : ""), margin + 11, cursor + 21, 15, 700);
+    writeText(section.label + (continued ? " (turpinājums)" : ""), margin + 11, cursor + 21, 15);
     context.textAlign = "right";
-    writeText(String(section.items.length), width - margin - 11, cursor + 21, 15, 700);
+    writeText(String(section.items.length), width - margin - 11, cursor + 21, 15);
     context.textAlign = "left";
     cursor += 49;
   }
@@ -128,7 +128,7 @@ window.createResultsPdf = function (sections, logo, totalCards) {
         newPage();
         sectionHeader(section, true);
       }
-      writeText("•", margin + 9, cursor, 14, 700);
+      writeText("•", margin + 9, cursor, 14);
       for (const line of lines) {
         writeText(line, margin + 25, cursor, 14);
         cursor += 19;
