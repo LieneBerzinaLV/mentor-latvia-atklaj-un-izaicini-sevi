@@ -11,7 +11,7 @@
   * { box-sizing:border-box; }
   [hidden] { display:none !important; }
   body { margin:0; background:var(--beige); color:var(--black); font:1rem/1.5 system-ui,sans-serif; min-height:100vh; }
-  button,input,textarea { font:inherit; }
+  button,input { font:inherit; }
   button { cursor:pointer; }
   :focus-visible { outline:3px solid var(--black); outline-offset:3px; }
   .shell { max-width:1100px; margin:auto; padding:0 clamp(16px,5vw,54px); }
@@ -41,7 +41,7 @@
   .card h2 { font-size:clamp(1.7rem,4vw,2.8rem); line-height:1.06; letter-spacing:-.043em; text-wrap:balance; }
   .card p:not(.card-label) { margin-top:13px; }
   .players { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; padding:0 0 12px; }
-  input,textarea { min-width:0; border:1px solid var(--line); border-radius:9px; background:var(--white); color:var(--black); padding:7px 10px; accent-color:var(--green); }
+  input { min-width:0; border:1px solid var(--line); border-radius:9px; background:var(--white); color:var(--black); padding:7px 10px; accent-color:var(--green); }
   input[type="number"] { width:5.2rem; }
   .button { border:1px solid transparent; border-radius:11px; min-height:44px; padding:9px 13px; color:var(--black); background:var(--green); font-weight:750; line-height:1.2; }
   .button:hover { border-color:var(--black); }
@@ -82,13 +82,10 @@
   .dialog-content ol { padding-left:23px; }
   .dialog-content li + li { margin-top:8px; }
   .dialog-content p + p { margin-top:10px; }
-  .plan-row { display:grid; grid-template-columns:1fr minmax(135px,auto); gap:8px; align-items:center; padding:12px 0; border-bottom:1px solid var(--line); }
-  .plan-row input { width:100%; }
-  .plan-row input[type="checkbox"] { width:auto; }
-  textarea { display:block; width:100%; min-height:85px; margin-top:6px; resize:vertical; }
-  .plan-notes { display:block; margin-top:18px; }
+  .button:disabled { opacity:.55; cursor:default; }
+  #download-status { margin-top:10px; }
   @media(max-width:710px) { .layout { grid-template-columns:1fr; } .card { min-height:220px; } .card-art { width:min(100%, 185px); } dialog { margin:12px auto auto; } }
-  @media(max-width:440px) { .plan-row { grid-template-columns:1fr; } #activity-buttons { grid-template-columns:repeat(3,minmax(0,1fr)); } #activity-buttons button { justify-content:center; text-align:center; flex-wrap:wrap; font-size:.80rem; } }
+  @media(max-width:440px) { #activity-buttons { grid-template-columns:repeat(3,minmax(0,1fr)); } #activity-buttons button { justify-content:center; text-align:center; flex-wrap:wrap; font-size:.80rem; } }
 </style>
 </head>
 <body>
@@ -142,7 +139,8 @@
         <details><summary><span>Vēlos izmēģināt</span><span class="count" id="count-yes">0</span></summary><div class="pile" id="pile-yes"></div></details>
         <details><summary><span>Varbūt</span><span class="count" id="count-maybe">0</span></summary><div class="pile" id="pile-maybe"></div></details>
         <details><summary><span>Nevēlos izmēģināt</span><span class="count" id="count-no">0</span></summary><div class="pile" id="pile-no"></div></details>
-        <div class="actions"><button class="button secondary" id="open-plan" type="button">Atvērt plānu</button></div>
+        <div class="actions"><button class="button" id="download-pdf" type="button" disabled>Lejupielādēt PDF</button></div>
+        <p id="download-status" class="helper" role="status" hidden></p>
       </aside>
     </div>
     <div class="reset"><button class="button secondary" id="reset" type="button" hidden>Sākt jaunu spēli</button></div>
@@ -157,21 +155,13 @@
       <li>Vienā kavā ir sajauktas 90 aktivitāšu kārtis un 10 izaicinājumu kārtis.</li>
       <li>Izvelciet pirmo kārti un pārrunājiet to. Pēc katras atbildes atvērsies nākamā kārts. Spēlētāji pēc kārtas lasa kārtis.</li>
       <li>Jaunietis izvēlas, vai aktivitāti vēlas izmēģināt, vēl grib par to padomāt vai nevēlas izmēģināt.</li>
-      <li>Ja izvilkts izaicinājums, izlemiet, vai to pieņemt. Pieņemtais izaicinājums tiek pierakstīts plānā, un tam var pievienot termiņu.</li>
-      <li>Kad visas kārtis sašķirotas, pārrunājiet, ko no grupas “Vēlos izmēģināt” gribētos darīt tuvākajā laikā. Izvēlēto atzīmējiet plānā.</li>
+      <li>Ja izvilkts izaicinājums, izlemiet, vai to pieņemt. Pieņemtais izaicinājums parādīsies grupā “Vēlos izmēģināt”. Tam var pievienot termiņu.</li>
+      <li>Kad visas kārtis sašķirotas, pārrunājiet, ko no grupas “Vēlos izmēģināt” gribētos darīt tuvākajā laikā. Visas trīs kāršu grupas varat lejupielādēt PDF failā.</li>
     </ol>
   </div>
 </dialog>
-<dialog id="plan" aria-labelledby="plan-title">
-  <div class="dialog-content">
-    <div class="dialog-head"><h2 id="plan-title">Mūsu plāns</h2><form method="dialog"><button class="button secondary dialog-close" aria-label="Aizvērt plānu">×</button></form></div>
-    <p class="helper">Atzīmējiet aktivitātes, ko gribat īstenot. Pieņemtie izaicinājumi jau ir atzīmēti.</p>
-    <div id="plan-list"></div>
-    <label class="plan-notes" for="notes">Piezīmes</label>
-    <textarea id="notes" placeholder="Piemēram, ar ko sāksim?"></textarea>
-    <div class="actions"><button class="button" id="download" type="button">Lejupielādēt plānu</button></div>
-  </div>
-</dialog>
+<img id="pdf-logo" src="mentor-latvia.png" alt="" hidden>
+<script src="results-pdf.js" defer></script>
 <script id="card-data" type="application/json">
 [
   {
@@ -679,7 +669,11 @@
 <script>
   const cards = JSON.parse(document.getElementById("card-data").textContent);
   const byId = new Map(cards.map(card => [card.id, card]));
-  const groups = ["yes", "maybe", "no"];
+  const categories = [
+    {id: "yes", label: "Vēlos izmēģināt", color: "#00b469"},
+    {id: "maybe", label: "Varbūt", color: "#af74ff"},
+    {id: "no", label: "Nevēlos izmēģināt", color: "#ffbc8c"}
+  ];
   const storageKey = "mentor-latvia-atklaj-un-izaicini-sevi-v1";
   const el = id => document.getElementById(id);
   let state = restore();
@@ -694,7 +688,7 @@
       const other = Math.floor(Math.random() * (index + 1));
       [deck[index], deck[other]] = [deck[other], deck[index]];
     }
-    return {deck, current: null, currentDeadline: "", answers: [], plan: {}, notes: "", players};
+    return {deck, current: null, currentDeadline: "", answers: [], plan: {}, players};
   }
 
   function restore() {
@@ -755,11 +749,12 @@
       el("challenge-date").hidden = !card.challenge;
       el("deadline").value = state.currentDeadline || "";
     } else if (finished) {
-      heading("end", "Spēles noslēgums", "Ko gribat izmēģināt vispirms?", "Pārrunājiet izvēlētās kārtis un atveriet plānu.");
+      heading("end", "Spēles noslēgums", "Ko gribat izmēģināt vispirms?", "Pārrunājiet izvēlētās kārtis. Rezultātus varat lejupielādēt PDF failā.");
     } else {
       heading("deck", "Kāršu kava", "Kāršu kava", "", 2);
     }
-    for (const group of groups) {
+    el("download-pdf").disabled = completed === 0;
+    for (const {id: group} of categories) {
       const answers = state.answers.filter(answer => answer.group === group);
       el("count-" + group).textContent = answers.length;
       const list = document.createElement(answers.length ? "ul" : "p");
@@ -819,61 +814,38 @@
     focusCard();
   }
 
-  function showPlan() {
-    const list = el("plan-list");
-    list.replaceChildren();
-    el("notes").value = state.notes;
-    const choices = state.answers.filter(answer => answer.group === "yes");
-    if (!choices.length) {
-      const empty = document.createElement("p");
-      empty.textContent = "Izvēlētās aktivitātes un pieņemtie izaicinājumi parādīsies šeit.";
-      list.append(empty);
+  async function downloadResults() {
+    const button = el("download-pdf");
+    const status = el("download-status");
+    button.disabled = true;
+    status.hidden = true;
+    const sections = categories.map(category => ({
+      ...category,
+      items: state.answers.filter(answer => answer.group === category.id).map(({id}) => {
+        const card = byId.get(id);
+        const planned = state.plan[id];
+        const deadline = planned?.selected ? displayDate(planned.date) : "";
+        return (card.challenge ? "Izaicinājums · " : "") + card.text + (deadline ? " · līdz " + deadline : "");
+      })
+    }));
+    try {
+      const logo = el("pdf-logo");
+      await logo.decode();
+      const pdf = window.createResultsPdf(sections, logo, cards.length);
+      const url = URL.createObjectURL(pdf);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "atklaj-un-izaicini-sevi-rezultati.pdf";
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    } catch {
+      status.textContent = "PDF neizdevās sagatavot. Pamēģini vēlreiz.";
+      status.hidden = false;
+    } finally {
+      button.disabled = !state.answers.length;
     }
-    for (const {id} of choices) {
-      const card = byId.get(id);
-      const row = document.createElement("div");
-      row.className = "plan-row";
-      const label = document.createElement("label");
-      const check = document.createElement("input");
-      check.type = "checkbox";
-      check.checked = Boolean(state.plan[id]?.selected);
-      check.disabled = card.challenge;
-      label.append(check, " " + card.text);
-      const date = document.createElement("input");
-      date.type = "date";
-      date.setAttribute("aria-label", "Termiņš · " + card.text);
-      date.value = state.plan[id]?.date || "";
-      date.disabled = !check.checked;
-      const update = () => {
-        state.plan[id] = {selected: check.checked, date: date.value};
-        date.disabled = !check.checked;
-        save();
-        render();
-      };
-      check.addEventListener("change", update);
-      date.addEventListener("change", update);
-      row.append(label, date);
-      list.append(row);
-    }
-    el("plan").showModal();
-    el("plan").scrollTop = 0;
-  }
-
-  function downloadPlan() {
-    const lines = ["Atklāj un izaicini sevi", "Mūsu plāns", ""];
-    for (const {id, group} of state.answers) {
-      const item = state.plan[id];
-      if (group !== "yes" || !item?.selected) continue;
-      const card = byId.get(id);
-      lines.push("• " + (card.challenge ? "Izaicinājums · " : "") + card.text + (item.date ? " · līdz " + displayDate(item.date) : ""));
-    }
-    if (state.notes.trim()) lines.push("", "Piezīmes", state.notes.trim());
-    const url = URL.createObjectURL(new Blob([lines.join("\n")], {type: "text/plain;charset=utf-8"}));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "musu-plans.txt";
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   el("open-rules").addEventListener("click", () => {
@@ -893,16 +865,11 @@
     render();
     focusCard();
   });
-  el("open-plan").addEventListener("click", showPlan);
+  el("download-pdf").addEventListener("click", downloadResults);
   el("deadline").addEventListener("input", () => {
     state.currentDeadline = el("deadline").value;
     save();
   });
-  el("notes").addEventListener("input", () => {
-    state.notes = el("notes").value;
-    save();
-  });
-  el("download").addEventListener("click", downloadPlan);
   el("reset").addEventListener("click", () => {
     if (!confirm("Vai sākt jaunu spēli? Pašreizējās izvēles un plāns tiks dzēsti.")) return;
     state = fresh(state.players);
