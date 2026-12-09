@@ -25,6 +25,7 @@
   .layout { display:grid; grid-template-columns:minmax(0,1.58fr) minmax(0,1fr); gap:18px; align-items:start; }
   .panel { border:1px solid var(--line); border-radius:20px; padding:clamp(13px,3vw,23px); background:var(--white); min-width:0; }
   .status { display:flex; gap:10px; align-items:center; justify-content:space-between; font-size:.88rem; margin-bottom:11px; }
+  #progress-label { margin-left:auto; }
   progress { display:block; appearance:none; border:0; width:100%; height:5px; background:var(--beige); border-radius:20px; overflow:hidden; }
   progress::-webkit-progress-bar { background:var(--beige); }
   progress::-webkit-progress-value { background:var(--green); }
@@ -93,8 +94,8 @@
       <p>Šķiro kārtis savā tempā un izvēlies, ko gribi izmēģināt.</p>
     </div>
     <div class="layout">
-      <section class="panel" aria-label="Kāršu kava">
-        <div class="status"><span id="turn"></span><span id="progress-label"></span></div>
+      <section class="panel" aria-label="Spēles kārtis">
+        <div class="status"><span id="turn" hidden>Spēle pabeigta</span><span id="progress-label"></span></div>
         <progress id="progress" value="0" max="100" aria-label="Sašķirotās kārtis"></progress>
         <div class="card" id="card" data-kind="deck" aria-live="polite" aria-atomic="true">
           <div id="card-art" class="card-art" aria-hidden="true" hidden></div>
@@ -116,6 +117,7 @@
           </div>
           <div class="choices" id="challenge-buttons" hidden>
             <button class="button" type="button" data-choice="yes">Pieņemt izaicinājumu</button>
+            <button class="button maybe" type="button" data-choice="maybe">Varbūt</button>
             <button class="button no" type="button" data-choice="no">Nepieņemt</button>
           </div>
         </div>
@@ -144,8 +146,8 @@
       <li>Vienā kavā ir sajauktas 90 aktivitāšu kārtis un 10 izaicinājumu kārtis.</li>
       <li>Izvelc pirmo kārti un izlasi to. Pēc katras atbildes atvērsies nākamā kārts.</li>
       <li>Pie katras aktivitātes izvēlies “Vēlos izmēģināt”, “Varbūt” vai “Nevēlos izmēģināt”.</li>
-      <li>Ja izvelc izaicinājumu, izlem, vai to pieņemt. Pieņemtais izaicinājums parādīsies grupā “Vēlos izmēģināt”. Tam var pievienot termiņu.</li>
-      <li>Pārskati grupu “Vēlos izmēģināt” un izvēlies, ar ko sāksi. Visas trīs kāršu grupas vari lejupielādēt PDF failā arī spēles laikā.</li>
+      <li>Pie izaicinājuma vari izvēlēties “Pieņemt izaicinājumu”, “Varbūt” vai “Nepieņemt”. Pieņemtais izaicinājums parādīsies grupā “Vēlos izmēģināt”. Tam vari pievienot termiņu.</li>
+      <li>Pārskati grupu “Vēlos izmēģināt” un izvēlies, ar ko sāksi. PDF vari lejupielādēt arī spēles laikā. Tajā izaicinājumiem ir sava sadaļa.</li>
     </ol>
   </div>
 </dialog>
@@ -663,6 +665,7 @@
     {id: "maybe", label: "Varbūt", color: "#af74ff"},
     {id: "no", label: "Nevēlos izmēģināt", color: "#ffbc8c"}
   ];
+  const challengeStatus = {yes: "Pieņemts", maybe: "Varbūt", no: "Nepieņemts"};
   const storageKey = "mentor-latvia-atklaj-un-izaicini-sevi-v1";
   const el = id => document.getElementById(id);
   let state = restore();
@@ -716,12 +719,18 @@
     el("card-description").hidden = !description;
   }
 
+  function resultText({id}) {
+    const planned = state.plan[id];
+    const date = planned?.selected ? displayDate(planned.date) : "";
+    return byId.get(id).text + (date ? " · līdz " + date : "");
+  }
+
   function render() {
     const card = byId.get(state.current);
     const completed = state.answers.length;
     const finished = completed === cards.length;
     const started = Boolean(card || completed);
-    el("turn").textContent = finished ? "Spēle pabeigta" : "Kāršu kava";
+    el("turn").hidden = !finished;
     el("progress").value = completed;
     el("progress-label").textContent = completed + " / " + cards.length + " sašķirotas";
     el("draw").hidden = Boolean(card || finished);
@@ -738,7 +747,7 @@
     } else if (finished) {
       heading("end", "Spēles noslēgums", "Ko gribi izmēģināt vispirms?", "Pārskati savas izvēles. Rezultātus vari lejupielādēt PDF failā.");
     } else {
-      heading("deck", "Kāršu kava", "Kāršu kava", "", 2);
+      heading("deck", "", "Spēles sākums", "", 2);
     }
     el("download-pdf").disabled = completed === 0;
     for (const {id: group} of categories) {
@@ -748,10 +757,7 @@
       if (!answers.length) list.textContent = "Šeit vēl nav kāršu.";
       for (const answer of answers) {
         const item = document.createElement("li");
-        const entry = byId.get(answer.id);
-        const planned = state.plan[entry.id];
-        const date = planned?.selected ? displayDate(planned.date) : "";
-        item.textContent = (entry.challenge ? "Izaicinājums · " : "") + entry.text + (date ? " · līdz " + date : "");
+        item.textContent = (byId.get(answer.id).challenge ? "Izaicinājums · " : "") + resultText(answer);
         list.append(item);
       }
       el("pile-" + group).replaceChildren(list);
@@ -781,7 +787,7 @@
 
   function choose(group) {
     const card = byId.get(state.current);
-    if (!card || card.challenge && group === "maybe") return;
+    if (!card) return;
     state.answers.push({id: card.id, group});
     if (card.challenge && group === "yes") {
       state.plan[card.id] = {selected: true, date: el("deadline").value};
@@ -801,13 +807,15 @@
     status.hidden = true;
     const sections = categories.map(category => ({
       ...category,
-      items: state.answers.filter(answer => answer.group === category.id).map(({id}) => {
-        const card = byId.get(id);
-        const planned = state.plan[id];
-        const deadline = planned?.selected ? displayDate(planned.date) : "";
-        return (card.challenge ? "Izaicinājums · " : "") + card.text + (deadline ? " · līdz " + deadline : "");
-      })
+      items: state.answers.filter(answer => answer.group === category.id && !byId.get(answer.id).challenge).map(resultText)
     }));
+    sections.push({
+      label: "Izaicinājumi",
+      color: "#ffff5c",
+      items: categories.flatMap(({id}) => state.answers
+        .filter(answer => answer.group === id && byId.get(answer.id).challenge)
+        .map(answer => challengeStatus[id] + " · " + resultText(answer)))
+    });
     try {
       const logo = el("pdf-logo");
       await logo.decode();
