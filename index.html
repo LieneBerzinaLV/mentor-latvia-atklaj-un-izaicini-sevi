@@ -3,102 +3,111 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#19142a">
+<meta name="theme-color" content="#efeee6">
 <meta name="description" content="Aktivitāšu un izaicinājumu kāršu spēle jaunietim un mentoram.">
 <title>Atklāj un izaicini sevi</title>
 <style>
-  :root { color-scheme: dark; --bg:#19142a; --panel:#231d36; --line:#40354f; --text:#faf6ef; --muted:#c4b8ce; --lime:#dfef82; --ink:#241e32; --pink:#ffc2cb; --purple:#bbabfa; }
+  :root { color-scheme:light; --green:#00b469; --beige:#efeee6; --purple:#af74ff; --orange:#ffbc8c; --yellow:#ffff5c; --black:#000000; --white:#ffffff; --line:#00000026; }
   * { box-sizing:border-box; }
   [hidden] { display:none !important; }
-  body { margin:0; background:radial-gradient(ellipse at 70% 0%, #31234a 0, transparent 47%), var(--bg); color:var(--text); font:1rem/1.5 system-ui,sans-serif; min-height:100vh; }
+  body { margin:0; background:var(--beige); color:var(--black); font:1rem/1.5 system-ui,sans-serif; min-height:100vh; }
   button,input,textarea { font:inherit; }
   button { cursor:pointer; }
-  button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible { outline:3px solid var(--lime); outline-offset:4px; }
+  :focus-visible { outline:3px solid var(--black); outline-offset:3px; }
   .shell { max-width:1100px; margin:auto; padding:0 clamp(16px,5vw,54px); }
-  header { min-height:75px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); gap:12px; }
-  .brand { display:flex; align-items:center; gap:11px; font-weight:750; }
+  header { min-height:72px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); gap:12px; }
+  .brand { display:flex; align-items:center; gap:11px; font-weight:800; }
   .brand-mark { width:27px; height:27px; position:relative; flex:none; }
-  .brand-mark::before,.brand-mark::after { content:""; position:absolute; width:15px; height:21px; border:1.5px solid var(--lime); border-radius:4px; top:2px; left:3px; transform:rotate(-18deg); }
-  .brand-mark::after { background:var(--lime); left:9px; transform:rotate(15deg); }
+  .brand-mark::before,.brand-mark::after { content:""; position:absolute; width:15px; height:21px; border:1.5px solid var(--black); border-radius:4px; top:2px; left:3px; transform:rotate(-18deg); }
+  .brand-mark::after { background:var(--green); left:9px; transform:rotate(15deg); }
   h1,h2,h3,p { margin:0; }
-  .intro { padding:clamp(34px,6vw,65px) 0 29px; }
-  h1 { font-size:clamp(2.55rem,7.2vw,5.25rem); max-width:11ch; line-height:.97; letter-spacing:-.075em; font-weight:850; text-wrap:balance; }
-  .intro p { color:var(--muted); margin-top:17px; max-width:620px; }
-  .layout { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); gap:20px; align-items:start; }
-  .panel { border:1px solid var(--line); border-radius:25px; padding:clamp(15px,3vw,26px); background:var(--panel); min-width:0; }
-  .status { display:flex; gap:10px; align-items:center; justify-content:space-between; color:var(--muted); font-size:.88rem; margin-bottom:13px; }
-  progress { display:block; appearance:none; border:0; width:100%; height:5px; background:var(--line); border-radius:20px; overflow:hidden; }
-  progress::-webkit-progress-bar { background:var(--line); }
-  progress::-webkit-progress-value { background:var(--lime); }
-  progress::-moz-progress-bar { background:var(--lime); }
-  .card { position:relative; isolation:isolate; display:grid; align-content:center; min-height:285px; margin:17px 0; overflow:hidden; padding:28px; border-radius:19px; background:var(--purple); color:var(--ink); }
-  .card::before,.card::after { content:""; position:absolute; z-index:-1; pointer-events:none; border:1px solid currentColor; opacity:.2; width:260px; height:260px; border-radius:50%; top:-138px; right:-88px; box-shadow:0 0 0 18px currentColor; }
-  .card::after { width:170px; height:170px; top:auto; right:auto; bottom:-130px; left:-80px; opacity:.13; }
-  .card[data-kind="challenge"] { background:var(--pink); }
-  .card[data-kind="activity"] { background:#eee8fc; }
-  .card[data-kind="end"] { background:var(--lime); }
-  .card-label { font-weight:750; font-size:.77rem; text-transform:uppercase; letter-spacing:.12em; margin-bottom:13px; }
-  .card h2 { font-size:clamp(1.7rem,4vw,3rem); line-height:1.06; letter-spacing:-.046em; text-wrap:balance; max-width:17ch; }
-  .card p:not(.card-label) { margin-top:14px; max-width:34ch; }
+  .intro { padding:clamp(23px,4vw,47px) 0 23px; }
+  h1 { font-size:clamp(2rem,6.2vw,4.2rem); line-height:1; letter-spacing:-.06em; font-weight:850; text-wrap:balance; }
+  .intro p { margin-top:11px; max-width:620px; }
+  .layout { display:grid; grid-template-columns:minmax(0,1.58fr) minmax(0,1fr); gap:18px; align-items:start; }
+  .panel { border:1px solid var(--line); border-radius:20px; padding:clamp(13px,3vw,23px); background:var(--white); min-width:0; }
+  .status { display:flex; gap:10px; align-items:center; justify-content:space-between; font-size:.88rem; font-weight:650; margin-bottom:11px; }
+  progress { display:block; appearance:none; border:0; width:100%; height:5px; background:var(--beige); border-radius:20px; overflow:hidden; }
+  progress::-webkit-progress-bar { background:var(--beige); }
+  progress::-webkit-progress-value { background:var(--green); }
+  progress::-moz-progress-bar { background:var(--green); }
+  .card { position:relative; display:grid; justify-items:center; align-content:center; min-height:260px; margin:13px 0; padding:clamp(12px,2.4vw,21px); border-radius:15px; background:var(--beige); scroll-margin-top:12px; }
+  .card[data-kind="challenge"] { background:var(--orange); }
+  .card[data-kind="end"] { background:var(--yellow); justify-items:start; }
+  .card-art,.answer-art { background-size:500% 500%; background-repeat:no-repeat; aspect-ratio:252 / 358; }
+  .card-art { width:min(100%, clamp(170px,28vh,245px)); border-radius:10px; box-shadow:0 6px 16px #00000036; background-color:var(--purple); }
+  .card:not([data-kind="end"]) .card-label,.card:not([data-kind="end"]) h2 { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  .card-label { font-weight:800; font-size:.77rem; text-transform:uppercase; letter-spacing:.11em; margin-bottom:10px; }
+  .card h2 { font-size:clamp(1.7rem,4vw,2.8rem); line-height:1.06; letter-spacing:-.043em; text-wrap:balance; }
+  .card p:not(.card-label) { margin-top:13px; }
   .players { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; padding:0 0 12px; }
-  input,textarea { min-width:0; border:1px solid var(--line); border-radius:9px; background:var(--bg); color:var(--text); padding:7px 10px; }
+  input,textarea { min-width:0; border:1px solid var(--line); border-radius:9px; background:var(--white); color:var(--black); padding:7px 10px; accent-color:var(--green); }
   input[type="number"] { width:5.2rem; }
-  .button { border:1px solid transparent; border-radius:12px; min-height:45px; padding:9px 14px; color:var(--ink); background:var(--lime); font-weight:750; line-height:1.25; }
-  .button:hover { filter:brightness(1.09); }
-  .button.secondary { background:transparent; color:var(--text); border-color:#766889; }
+  .button { border:1px solid transparent; border-radius:11px; min-height:44px; padding:9px 13px; color:var(--black); background:var(--green); font-weight:750; line-height:1.2; }
+  .button:hover { border-color:var(--black); }
+  .button.secondary { background:var(--white); border-color:var(--line); }
+  .button.secondary:hover { border-color:var(--black); }
+  #open-rules { background:var(--yellow); border-color:var(--black); }
   .button.maybe { background:var(--purple); }
-  .button.no { background:var(--pink); }
+  .button.no { background:var(--orange); }
   #draw { width:100%; }
-  .choices { display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr)); }
-  .helper { color:var(--muted); font-size:.91rem; margin-bottom:10px; }
+  .choices { display:grid; gap:7px; grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr)); }
+  #activity-buttons button { display:flex; align-items:center; text-align:left; gap:8px; padding:6px; min-width:0; }
+  .answer-art { width:26px; flex:none; border-radius:3px; }
+  .helper { font-size:.9rem; margin-bottom:9px; }
   #challenge-date { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:12px; }
-  .results h2 { font-size:1.3rem; letter-spacing:-.035em; margin-bottom:13px; }
-  details { border:1px solid var(--line); border-radius:13px; margin:8px 0; background:var(--bg); }
-  summary { display:flex; align-items:center; justify-content:space-between; gap:10px; cursor:pointer; list-style:none; padding:11px 12px; font-weight:650; }
+  .results h2 { font-size:1.3rem; letter-spacing:-.035em; margin-bottom:12px; }
+  details { border:1px solid var(--line); border-radius:11px; margin:7px 0; background:var(--beige); }
+  summary { display:flex; align-items:center; justify-content:space-between; gap:10px; cursor:pointer; list-style:none; padding:10px 11px; font-weight:680; }
   summary::-webkit-details-marker { display:none; }
-  summary::after { content:"+"; color:var(--muted); font-size:1.1rem; }
+  summary::after { content:"+"; font-size:1.1rem; }
   details[open] summary::after { content:"−"; }
   summary span:first-child { flex:1; }
-  .count { color:var(--muted); font-variant-numeric:tabular-nums; }
+  .count { font-variant-numeric:tabular-nums; min-width:1.55em; text-align:center; border-radius:4px; background:var(--green); }
+  #count-maybe { background:var(--purple); }
+  #count-no { background:var(--orange); }
   .pile { padding:0 12px 12px; overflow-wrap:anywhere; }
   .pile ul { margin:0; padding-left:19px; }
   .pile li + li { margin-top:7px; }
-  .pile p { color:var(--muted); font-size:.89rem; }
-  .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
-  .reset { margin:19px 0 35px; }
-  dialog { color:var(--text); background:var(--panel); border:1px solid #766889; border-radius:22px; box-shadow:0 18px 80px #0008; padding:0; width:min(580px,calc(100% - 24px)); max-height:calc(100dvh - 24px); }
-  dialog::backdrop { background:#100b1bdc; }
+  .pile p { font-size:.89rem; }
+  .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:11px; }
+  .actions:has(> [hidden]) { margin-top:0; }
+  .reset { margin:17px 0 35px; }
+  dialog { color:var(--black); background:var(--beige); border:1px solid var(--black); border-radius:18px; box-shadow:0 18px 80px #00000070; padding:0; width:min(580px,calc(100% - 24px)); max-height:calc(100dvh - 24px); }
+  dialog::backdrop { background:#00000090; }
   .dialog-content { padding:clamp(17px,4vw,27px); }
   .dialog-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
   .dialog-head h2 { line-height:1.13; }
-  .dialog-close { min-width:45px; font-size:1.25rem; padding:5px; }
+  .dialog-close { min-width:44px; font-size:1.25rem; padding:5px; }
   .dialog-content ol { padding-left:23px; }
   .dialog-content li + li { margin-top:8px; }
   .dialog-content p + p { margin-top:10px; }
   .plan-row { display:grid; grid-template-columns:1fr minmax(135px,auto); gap:8px; align-items:center; padding:12px 0; border-bottom:1px solid var(--line); }
   .plan-row input { width:100%; }
+  .plan-row input[type="checkbox"] { width:auto; }
   textarea { display:block; width:100%; min-height:85px; margin-top:6px; resize:vertical; }
   .plan-notes { display:block; margin-top:18px; }
-  @media(max-width:710px) { .layout { grid-template-columns:1fr; } .card { min-height:238px; padding:21px; } .intro p { margin-top:12px; } dialog { margin:12px auto auto; } }
-  @media(max-width:400px) { .plan-row { grid-template-columns:1fr; } .choices { grid-template-columns:1fr; } }
+  @media(max-width:710px) { .layout { grid-template-columns:1fr; } .card { min-height:220px; } .card-art { width:min(100%, 185px); } dialog { margin:12px auto auto; } }
+  @media(max-width:440px) { .plan-row { grid-template-columns:1fr; } #activity-buttons { grid-template-columns:repeat(3,minmax(0,1fr)); } #activity-buttons button { justify-content:center; text-align:center; flex-wrap:wrap; font-size:.80rem; } }
 </style>
 </head>
 <body>
 <div class="shell">
   <header>
     <div class="brand"><span class="brand-mark" aria-hidden="true"></span>Mentor Latvia</div>
-    <button class="button secondary" id="open-rules" type="button">Noteikumi</button>
+    <button class="button secondary" id="open-rules" type="button">Instrukcija</button>
   </header>
   <main>
     <div class="intro">
       <h1>Atklāj un izaicini sevi</h1>
-      <p>Izvelc kārti, pārrunājiet ideju un atklājiet, ko gribētos izmēģināt.</p>
+      <p>Pārrunājiet kārtīs piedāvātās idejas un izvēlieties, ko gribētos izmēģināt.</p>
     </div>
     <div class="layout">
       <section class="panel" aria-label="Kāršu kava">
         <div class="status"><span id="turn"></span><span id="progress-label"></span></div>
         <progress id="progress" value="0" max="100" aria-label="Sašķirotās kārtis"></progress>
         <div class="card" id="card" data-kind="deck" aria-live="polite" aria-atomic="true">
+          <div id="card-art" class="card-art" aria-hidden="true" hidden></div>
           <p class="card-label" id="card-label"></p>
           <h2 id="card-title"></h2>
           <p id="card-description"></p>
@@ -107,7 +116,7 @@
           <label for="players">Spēlētāju skaits</label>
           <input id="players" type="number" inputmode="numeric" min="1" step="1" value="2">
         </div>
-        <button class="button" id="draw" type="button">Izvilkt kārti</button>
+        <button class="button" id="draw" type="button">Izvilkt pirmo kārti</button>
         <div id="response" hidden>
           <p class="helper" id="prompt"></p>
           <div id="challenge-date" hidden>
@@ -115,9 +124,9 @@
             <input id="deadline" type="date">
           </div>
           <div class="choices" id="activity-buttons">
-            <button class="button" type="button" data-choice="yes">Vēlos izmēģināt</button>
-            <button class="button maybe" type="button" data-choice="maybe">Varbūt</button>
-            <button class="button no" type="button" data-choice="no">Nevēlos izmēģināt</button>
+            <button class="button" type="button" data-choice="yes"><span class="answer-art" data-page="181" aria-hidden="true"></span>Vēlos izmēģināt</button>
+            <button class="button maybe" type="button" data-choice="maybe"><span class="answer-art" data-page="185" aria-hidden="true"></span>Varbūt</button>
+            <button class="button no" type="button" data-choice="no"><span class="answer-art" data-page="183" aria-hidden="true"></span>Nevēlos izmēģināt</button>
           </div>
           <div class="choices" id="challenge-buttons" hidden>
             <button class="button" type="button" data-choice="yes">Pieņemt izaicinājumu</button>
@@ -141,12 +150,12 @@
 </div>
 <dialog id="rules" aria-labelledby="rules-title">
   <div class="dialog-content">
-    <div class="dialog-head"><h2 id="rules-title">Spēles noteikumi</h2><form method="dialog"><button class="button secondary dialog-close" aria-label="Aizvērt noteikumus">×</button></form></div>
+    <div class="dialog-head"><h2 id="rules-title">Spēles instrukcija</h2><form method="dialog"><button class="button secondary dialog-close" aria-label="Aizvērt noteikumus">×</button></form></div>
     <p><strong>1 vai vairāk spēlētāju · 30–60 minūtes</strong></p>
     <p>Spēles mērķis ir iepazīt jaunieša intereses un atrast idejas kopīgām aktivitātēm.</p>
     <ol>
       <li>Vienā kavā ir sajauktas 90 aktivitāšu kārtis un 10 izaicinājumu kārtis.</li>
-      <li>Spēlētāji pēc kārtas izvelk pa vienai kārtij, izlasa to un pārrunā izlasīto.</li>
+      <li>Izvelciet pirmo kārti un pārrunājiet to. Pēc katras atbildes atvērsies nākamā kārts. Spēlētāji pēc kārtas lasa kārtis.</li>
       <li>Jaunietis izvēlas, vai aktivitāti vēlas izmēģināt, vēl grib par to padomāt vai nevēlas izmēģināt.</li>
       <li>Ja izvilkts izaicinājums, izlemiet, vai to pieņemt. Pieņemtais izaicinājums tiek pierakstīts plānā, un tam var pievienot termiņu.</li>
       <li>Kad visas kārtis sašķirotas, pārrunājiet, ko no grupas “Vēlos izmēģināt” gribētos darīt tuvākajā laikā. Izvēlēto atzīmējiet plānā.</li>
@@ -674,6 +683,10 @@
   const storageKey = "mentor-latvia-atklaj-un-izaicini-sevi-v1";
   const el = id => document.getElementById(id);
   let state = restore();
+  if (state.answers.length && !state.current && state.deck.length) {
+    advance();
+    save();
+  }
 
   function fresh(players = 2) {
     const deck = cards.map(card => card.id);
@@ -702,7 +715,17 @@
     return date ? date.split("-").reverse().join(".") + "." : "";
   }
 
-  function heading(kind, label, title, description) {
+  function setArtwork(element, page) {
+    const index = page === 2 ? 0 : (page + 1) / 2;
+    const position = index % 25;
+    element.style.backgroundImage = 'url("cards/sheet-' + Math.floor(index / 25) + '.webp")';
+    element.style.backgroundPosition = position % 5 * 25 + "% " + Math.floor(position / 5) * 25 + "%";
+  }
+
+  function heading(kind, label, title, description, page) {
+    const art = el("card-art");
+    art.hidden = !page;
+    if (page) setArtwork(art, page);
     el("card").dataset.kind = kind;
     el("card-label").textContent = label;
     el("card-title").textContent = title;
@@ -722,10 +745,10 @@
     el("progress-label").textContent = completed + " / " + cards.length + " sašķirotas";
     el("draw").hidden = Boolean(card || finished);
     el("response").hidden = !card;
-    el("undo").hidden = Boolean(card || !completed);
+    el("undo").hidden = !completed;
     el("reset").hidden = !started;
     if (card) {
-      heading(card.challenge ? "challenge" : "activity", card.challenge ? "Izaicinājums" : "Aktivitāte", card.text, "");
+      heading(card.challenge ? "challenge" : "activity", card.challenge ? "Izaicinājums" : "Aktivitāte", card.text, "", card.id);
       el("prompt").textContent = card.challenge ? "Pārrunājiet, vai vēlaties pieņemt izaicinājumu." : "Pārrunājiet ideju. Vai jaunietis grib to izmēģināt?";
       el("activity-buttons").hidden = card.challenge;
       el("challenge-buttons").hidden = !card.challenge;
@@ -734,7 +757,7 @@
     } else if (finished) {
       heading("end", "Spēles noslēgums", "Ko gribat izmēģināt vispirms?", "Pārrunājiet izvēlētās kārtis un atveriet plānu.");
     } else {
-      heading("deck", "Kāršu kava", "Izvelc " + (started ? "nākamo" : "pirmo") + " kārti!", "");
+      heading("deck", "Kāršu kava", "Kāršu kava", "", 2);
     }
     for (const group of groups) {
       const answers = state.answers.filter(answer => answer.group === group);
@@ -756,6 +779,14 @@
   function focusCard() {
     el("card-title").tabIndex = -1;
     el("card-title").focus({preventScroll: true});
+    if (el("card").getBoundingClientRect().top < 12) {
+      el("card").scrollIntoView({block: "start"});
+    }
+  }
+
+  function advance() {
+    state.current = state.deck.pop() ?? null;
+    state.currentDeadline = "";
   }
 
   function draw() {
@@ -767,8 +798,7 @@
       }
       state.players = Number(el("players").value);
     }
-    state.current = state.deck.pop();
-    state.currentDeadline = "";
+    advance();
     save();
     render();
     focusCard();
@@ -783,11 +813,10 @@
     } else if (group !== "yes") {
       delete state.plan[card.id];
     }
-    state.current = null;
-    state.currentDeadline = "";
+    advance();
     save();
     render();
-    (el("draw").hidden ? el("open-plan") : el("draw")).focus({preventScroll: true});
+    focusCard();
   }
 
   function showPlan() {
@@ -856,7 +885,8 @@
     button.addEventListener("click", () => choose(button.dataset.choice));
   });
   el("undo").addEventListener("click", () => {
-    if (state.current || !state.answers.length) return;
+    if (!state.answers.length) return;
+    if (state.current) state.deck.push(state.current);
     state.current = state.answers.pop().id;
     state.currentDeadline = state.plan[state.current]?.date || "";
     save();
@@ -880,6 +910,7 @@
     render();
     el("draw").focus();
   });
+  document.querySelectorAll(".answer-art").forEach(art => setArtwork(art, Number(art.dataset.page)));
   el("players").value = state.players;
   render();
 </script>
