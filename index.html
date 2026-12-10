@@ -73,6 +73,7 @@
   .dialog-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
   .dialog-head h2 { line-height:1.13; }
   .dialog-close { min-width:44px; font-size:1.25rem; padding:5px; }
+  #rules h3 { font-size:1.05rem; margin:16px 0 5px; }
   .dialog-content ol { padding-left:23px; }
   .dialog-content li + li { margin-top:8px; }
   .dialog-content p + p { margin-top:10px; }
@@ -147,16 +148,21 @@
 </div>
 <dialog id="rules" aria-labelledby="rules-title">
   <div class="dialog-content">
-    <div class="dialog-head"><h2 id="rules-title">Spēles instrukcija</h2><form method="dialog"><button class="button secondary dialog-close" aria-label="Aizvērt noteikumus">×</button></form></div>
-    <p>Individuāla spēle · 30–60 minūtes</p>
-    <p>Spēles mērķis ir iepazīt jaunieša intereses un atrast idejas kopīgām aktivitātēm.</p>
+    <div class="dialog-head"><h2 id="rules-title">Spēles instrukcija</h2><form method="dialog"><button class="button secondary dialog-close" aria-label="Aizvērt instrukciju">×</button></form></div>
+    <h3>Spēles mērķis</h3>
+    <p>Spēle palīdz jaunietim un mentoram atklāti sarunāties par interesēm, atrast idejas kopīgām aktivitātēm un izvēlēties jaunus izaicinājumus.</p>
+    <p>Kārtis vari šķirot patstāvīgi vai pārrunāt tās kopā ar mentoru. Spēle ilgst aptuveni 30–60 minūtes atkarībā no tā, cik daudz kārtis pārrunājat.</p>
+    <h3>Kā spēlēt</h3>
     <ol>
-      <li>Vienā kavā ir sajauktas 90 aktivitāšu kārtis un 10 izaicinājumu kārtis.</li>
-      <li>Izvelc pirmo kārti un izlasi to. Pēc katras atbildes atvērsies nākamā kārts.</li>
-      <li>Pie katras aktivitātes izvēlies “Vēlos izmēģināt”, “Varbūt” vai “Nevēlos izmēģināt”.</li>
-      <li>Pie izaicinājuma vari izvēlēties “Pieņemt izaicinājumu”, “Varbūt” vai “Nepieņemt”. Atbildes atrodamas sadaļā “Izaicinājums”. Pieņemtam izaicinājumam vari pievienot termiņu.</li>
-      <li>Pārskati grupu “Vēlos izmēģināt” un izvēlies, ar ko sāksi. PDF vari lejupielādēt arī spēles laikā. Tajā izaicinājumiem ir sava sadaļa.</li>
+      <li>Vienā kavā ir sajauktas 90 aktivitāšu un 10 izaicinājumu kārtis. Lai sāktu, nospied “Izvilkt pirmo kārti”.</li>
+      <li>Pie aktivitātes izvēlies “Vēlos izmēģināt”, “Varbūt” vai “Nevēlos izmēģināt”.</li>
+      <li>Pie izaicinājuma izvēlies “Pieņemt izaicinājumu”, “Varbūt” vai “Nepieņemt”. Ja to pieņem, vari norādīt termiņu.</li>
+      <li>Pēc katras atbildes automātiski atveras nākamā kārts. Ja pārdomā, izmanto pogu “Atcelt pēdējo izvēli”.</li>
     </ol>
+    <h3>Rezultāti un PDF</h3>
+    <p>Aktivitātes atradīsi sadaļā “Sašķirotās kārtis”, bet izaicinājumus sadaļā “Izaicinājums” grupās “Pieņemts”, “Varbūt” un “Nepieņemts”. Pārskati izvēles un izlem, ar ko vēlies sākt.</p>
+    <p>Ar pogu “Lejupielādēt PDF” vari saglabāt līdzšinējās atbildes arī pirms spēles beigām. Pie katra pieņemtā izaicinājuma PDF ir vieta sākuma datumam, beigu datumam un komentāriem. Ja spēlē norādīji termiņu, tas PDF parādās kā beigu datums.</p>
+    <p>Spēles gaita saglabājas tajā pašā pārlūkā. Poga “Sākt jaunu spēli” dzēš pašreizējās izvēles pēc apstiprināšanas.</p>
   </div>
 </dialog>
 <img id="pdf-logo" src="mentor-latvia.png" alt="" hidden>
